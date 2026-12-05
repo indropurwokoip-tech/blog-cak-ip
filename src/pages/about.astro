@@ -1,0 +1,168 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileCard from '../components/ProfileCard.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, SOCIALS, TOPICS } from '../consts';
+---
+
+<BaseLayout
+  title="Tentang"
+  description="Kenalan dengan Cak IP — penulis dan pembelajar yang tinggal di Surabaya."
+>
+  <section class="relative overflow-hidden border-b border-line/60">
+    <div class="hero-glow pointer-events-none absolute inset-0" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+      <p class="eyebrow">Tentang saya</p>
+      <h1
+        class="mt-4 max-w-3xl font-serif text-4xl font-semibold leading-[1.08] tracking-[-0.025em] text-ink sm:text-5xl lg:text-[3.5rem]"
+      >
+        Halo, saya Cak IP.
+        <span class="mt-1 block italic text-accent">Senang Anda mampir.</span>
+      </h1>
+      <p class="mt-6 max-w-2xl text-[1.02rem] leading-relaxed text-muted sm:text-lg">
+        Seorang penulis amatir, pembelajar seumur hidup, dan penggemar percakapan panjang yang
+        tidak terburu-buru. Blog ini adalah tempat saya menyimpan hal-hal yang sayang untuk
+        dilupakan.
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
+    <div class="grid gap-12 lg:grid-cols-[1.3fr_0.7fr] lg:gap-16">
+      <div class="space-y-12">
+        <div>
+          <h2 class="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Bukan ahli, hanya orang yang suka mencatat.
+          </h2>
+          <div class="mt-5 space-y-4 text-[0.98rem] leading-relaxed text-muted sm:text-base">
+            <p>
+              Saya tertarik pada banyak hal, tetapi biasanya kembali ke satu pertanyaan sederhana:
+              bagaimana kita bisa menjalani hari-hari biasa dengan lebih sadar? Dari pertanyaan itu,
+              muncullah catatan-catatan tentang menulis, kebiasaan kecil, teknologi, dan pelajaran
+              yang datang dari tempat-tempat tak terduga.
+            </p>
+            <p>
+              Saya tidak menulis karena punya semua jawaban. Justru sebaliknya: menulis membantu
+              saya memahami apa yang sedang saya pikirkan. Kadang hasilnya rapi, kadang hanya
+              potongan gagasan yang belum selesai. Keduanya sama-sama jujur.
+            </p>
+            <p>
+              Di luar dunia tulisan, saya suka kopi tubruk, jalan pagi, dan membongkar hal-hal
+              teknis hanya untuk tahu cara kerjanya. Beberapa hal yang saya pelajari di perjalanan
+              itu akhirnya berakhir di blog ini.
+            </p>
+          </div>
+        </div>
+
+        <div class="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+          <p class="eyebrow">Yang saya tulis</p>
+          <div class="mt-5 flex flex-wrap gap-2">
+            {
+              TOPICS.map((topic) => (
+                <span class="rounded-full border border-line bg-page px-3.5 py-1.5 text-xs font-medium text-ink/80">
+                  {topic}
+                </span>
+              ))
+            }
+          </div>
+          <p class="mt-5 max-w-xl text-sm leading-relaxed text-muted">
+            Tidak semua tulisan harus panjang atau mendalam. Kadang satu catatan pendek sudah cukup
+            untuk mengingatkan saya pada sesuatu yang penting.
+          </p>
+        </div>
+
+        <div>
+          <h2 class="font-serif text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+            Mari terhubung
+          </h2>
+          <p class="mt-3 max-w-xl text-sm leading-relaxed text-muted sm:text-base">
+            Saya senang mendengar cerita, pertanyaan, atau sekadar sapaan. Silakan pilih jalan yang
+            paling nyaman.
+          </p>
+
+          <div class="mt-6 grid gap-3 sm:grid-cols-2">
+            {
+              SOCIALS.map((social) => (
+                <a
+                  href={social.href}
+                  target={social.href.startsWith('http') ? '_blank' : undefined}
+                  rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  class="group flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition hover:-translate-y-0.5 hover:border-accent/35 hover:bg-accent-soft/50"
+                >
+                  <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-page text-muted transition group-hover:border-accent/30 group-hover:text-accent">
+                    <Icon name={social.icon} size={17} />
+                  </span>
+                  <span class="min-w-0">
+                    <span class="block text-sm font-semibold text-ink">{social.label}</span>
+                    <span class="block truncate text-[11px] text-muted">{social.handle}</span>
+                  </span>
+                  <Icon
+                    name="arrow-up-right"
+                    size={15}
+                    class="ml-auto shrink-0 text-muted transition group-hover:text-accent"
+                  />
+                </a>
+              ))
+            }
+          </div>
+        </div>
+
+        <p class="border-t border-line pt-8 font-serif text-lg italic leading-relaxed text-ink/75">
+          “Terima kasih sudah membaca. Semoga satu atau dua kalimat di sini menemani hari Anda.”
+        </p>
+      </div>
+
+      <aside class="space-y-5">
+        <ProfileCard />
+
+        <div class="rounded-3xl border border-line bg-surface p-6">
+          <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">Sekilas</p>
+          <dl class="mt-4 space-y-4">
+            <div class="relative pl-7">
+              <Icon name="map-pin" size={15} class="absolute left-0 top-0.5 text-accent" />
+              <dt class="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Berbasis di</dt>
+              <dd class="mt-0.5 text-sm text-ink">{SITE.location}</dd>
+            </div>
+            <div class="relative pl-7">
+              <Icon name="pen" size={15} class="absolute left-0 top-0.5 text-accent" />
+              <dt class="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Menulis tentang</dt>
+              <dd class="mt-0.5 text-sm text-ink">Kehidupan, menulis, dan web</dd>
+            </div>
+            <div class="relative pl-7">
+              <Icon name="coffee" size={15} class="absolute left-0 top-0.5 text-accent" />
+              <dt class="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Minuman favorit</dt>
+              <dd class="mt-0.5 text-sm text-ink">Kopi tubruk, tanpa gula</dd>
+            </div>
+            <div class="relative pl-7">
+              <Icon name="book-open" size={15} class="absolute left-0 top-0.5 text-accent" />
+              <dt class="text-[10px] font-medium uppercase tracking-[0.12em] text-muted">Sedang belajar</dt>
+              <dd class="mt-0.5 text-sm text-ink">Astro & Tailwind CSS</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="relative overflow-hidden rounded-3xl bg-ink p-6 text-page">
+          <div
+            class="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-accent/30 blur-2xl"
+            aria-hidden="true"
+          >
+          </div>
+          <p class="relative font-serif text-xl font-semibold leading-snug">
+            Ada sesuatu yang ingin didiskusikan?
+          </p>
+          <p class="relative mt-2 text-xs leading-relaxed text-page/60">
+            Kirim surel. Saya biasanya membalas dalam beberapa hari.
+          </p>
+          <a
+            href={`mailto:${SITE.email}`}
+            class="relative mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2.5 text-xs font-semibold text-accent-contrast transition hover:opacity-90"
+          >
+            <Icon name="mail" size={14} />
+            {SITE.email}
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>

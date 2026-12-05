@@ -1,0 +1,82 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../consts';
+
+interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title = SITE.title,
+  description = SITE.description,
+  type = 'website',
+} = Astro.props;
+
+const pageTitle = title === SITE.title ? title : `${title} — ${SITE.title}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="utf-8" />
+
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (stored === 'dark' || (!stored && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (_) {}
+      })();
+    </script>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <meta id="theme-color" name="theme-color" content="#faf6ee" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="canonical" href={canonicalURL} />
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE.title} />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <title>{pageTitle}</title>
+  </head>
+
+  <body
+    class="flex min-h-screen flex-col overflow-x-clip bg-page font-sans text-ink antialiased transition-colors duration-300"
+  >
+    <a
+      href="#konten"
+      class="sr-only z-[60] rounded-full bg-ink px-4 py-2 text-sm font-medium text-page focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+    >
+      Lompat ke konten
+    </a>
+
+    <Header />
+
+    <main id="konten" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer />
+  </body>
+</html>

@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { sortByDate } from '../../utils/format';
+
+const posts = sortByDate(await getCollection('blog', ({ data }) => !data.draft));
+
+const topics = [...new Set(posts.flatMap((post) => post.data.tags))];
+---
+
+<BaseLayout
+  title="Artikel"
+  description="Arsip catatan Cak IP tentang menulis, teknologi, dan pelajaran sehari-hari."
+>
+  <section class="relative overflow-hidden border-b border-line/70">
+    <div class="hero-glow pointer-events-none absolute inset-0 opacity-80" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+      <a
+        href="/"
+        class="group inline-flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-accent"
+      >
+        <Icon
+          name="arrow-left"
+          size={14}
+          class="transition-transform duration-300 group-hover:-translate-x-0.5"
+        />
+        Kembali ke beranda
+      </a>
+
+      <div class="mt-8 grid items-end gap-8 lg:grid-cols-[1fr_auto]">
+        <div>
+          <p class="eyebrow">Arsip tulisan</p>
+          <h1
+            class="mt-4 font-serif text-4xl font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-5xl"
+          >
+            Semua catatan,
+            <span class="block italic text-accent">tanpa buru-buru.</span>
+          </h1>
+          <p class="mt-5 max-w-xl text-[0.98rem] leading-relaxed text-muted sm:text-lg">
+            Tulisan tentang proses belajar, hal-hal yang saya pikirkan terlalu lama, dan
+            kadang-kadang sekadar alasan untuk membuka editor teks.
+          </p>
+        </div>
+
+        <div
+          class="flex items-center gap-5 rounded-2xl border border-line bg-surface/80 px-5 py-4 backdrop-blur"
+        >
+          <div>
+            <p class="font-serif text-2xl font-semibold text-ink">{posts.length}</p>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Tulisan</p>
+          </div>
+          <span class="h-8 w-px bg-line"></span>
+          <div>
+            <p class="font-serif text-2xl font-semibold text-ink">{topics.length}</p>
+            <p class="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted">Topik</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
+    {
+      posts.length > 0 ? (
+        <div class="grid gap-6 sm:grid-cols-2 sm:gap-7">
+          {posts.map((post, index) => (
+            <ArticleCard post={post} index={index} headingLevel={2} />
+          ))}
+        </div>
+      ) : (
+        <div class="rounded-3xl border border-dashed border-line bg-surface/60 p-12 text-center">
+          <p class="font-serif text-2xl text-ink">Belum ada tulisan.</p>
+          <p class="mt-2 text-sm text-muted">Sebentar lagi, semoga.</p>
+        </div>
+      )
+    }
+
+    <div class="mt-12 flex flex-wrap items-center gap-2">
+      <span class="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">Topik</span>
+      {
+        topics.map((topic) => (
+          <span class="rounded-full border border-line bg-surface px-3 py-1 text-[11px] font-medium text-muted">
+            {topic}
+          </span>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

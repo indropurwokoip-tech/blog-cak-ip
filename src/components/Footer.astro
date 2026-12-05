@@ -1,0 +1,98 @@
+---
+import { NAV_LINKS, SITE, SOCIALS } from '../consts';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="mt-24 border-t border-line bg-surface/70">
+  <div class="mx-auto max-w-5xl px-5 py-12 sm:px-8">
+    <div class="flex flex-col gap-10 sm:flex-row sm:justify-between">
+      <div class="max-w-sm">
+        <a href="/" class="inline-flex items-baseline gap-0.5 text-ink">
+          <span class="font-serif text-xl font-semibold tracking-tight">Cak IP</span>
+          <span class="mb-0.5 h-1.5 w-1.5 rounded-full bg-accent"></span>
+        </a>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          Ruang kecil di internet untuk catatan, cerita, dan pelajaran yang saya temui di jalan.
+        </p>
+
+        <div class="mt-5 flex items-center gap-2">
+          {
+            SOCIALS.map((social) => (
+              <a
+                href={social.href}
+                target={social.href.startsWith('http') ? '_blank' : undefined}
+                rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line bg-page text-muted transition hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
+                aria-label={social.label}
+                title={social.label}
+              >
+                <Icon name={social.icon} size={16} />
+              </a>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="flex gap-14 sm:gap-20">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Jelajahi</p>
+          <ul class="mt-4 space-y-2.5">
+            {
+              NAV_LINKS.map((link) => (
+                <li>
+                  <a
+                    href={link.href}
+                    class="text-sm text-ink/80 transition-colors hover:text-accent"
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">Terhubung</p>
+          <ul class="mt-4 space-y-2.5">
+            {
+              SOCIALS.slice(0, 3).map((social) => (
+                <li>
+                  <a
+                    href={social.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-sm text-ink/80 transition-colors hover:text-accent"
+                  >
+                    {social.label}
+                  </a>
+                </li>
+              ))
+            }
+            <li>
+              <a
+                href={`mailto:${SITE.email}`}
+                class="text-sm text-ink/80 transition-colors hover:text-accent"
+              >
+                Email
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="mt-10 flex flex-col gap-2 border-t border-line pt-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between"
+    >
+      <p>© {year} Cak IP. Ditulis dengan hati, pelan-pelan.</p>
+      <p>
+        Dibuat dengan <a href="https://astro.build" class="underline decoration-line underline-offset-4 transition hover:text-accent">Astro</a>
+        &
+        <a href="https://tailwindcss.com" class="underline decoration-line underline-offset-4 transition hover:text-accent">Tailwind CSS</a>.
+      </p>
+    </div>
+  </div>
+</footer>

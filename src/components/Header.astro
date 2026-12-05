@@ -1,0 +1,52 @@
+---
+import { NAV_LINKS } from '../consts';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+---
+
+<header class="sticky top-0 z-50 border-b border-line/80 bg-page/85 backdrop-blur-xl">
+  <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-8">
+    <a
+      href="/"
+      class="group inline-flex items-baseline gap-0.5 text-ink"
+      aria-label="Blog Cak IP — kembali ke beranda"
+    >
+      <span class="font-serif text-xl font-semibold tracking-tight">Cak IP</span>
+      <span
+        class="mb-0.5 h-1.5 w-1.5 rounded-full bg-accent transition-transform duration-300 group-hover:scale-150"
+      ></span>
+    </a>
+
+    <nav class="flex items-center gap-0.5 sm:gap-1" aria-label="Navigasi utama">
+      {
+        NAV_LINKS.map((link) => {
+          const active = isActive(link.href);
+          return (
+            <a
+              href={link.href}
+              aria-current={active ? 'page' : undefined}
+              class:list={[
+                'relative rounded-full px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm',
+                active ? 'text-ink' : 'text-muted hover:text-ink',
+              ]}
+            >
+              {link.label}
+              {active && (
+                <span class="absolute inset-x-2.5 -bottom-[3px] h-px rounded-full bg-accent sm:inset-x-3" />
+              )}
+            </a>
+          );
+        })
+      }
+
+      <span class="mx-1 hidden h-5 w-px bg-line sm:block"></span>
+      <div class="ml-1 sm:ml-0">
+        <ThemeToggle />
+      </div>
+    </nav>
+  </div>
+</header>
