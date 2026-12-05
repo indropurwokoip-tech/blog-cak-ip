@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Icon from '../../components/Icon.astro';
 import { sortByDate } from '../../utils/format';
+import { withBase } from '../../utils/url';
 
 const posts = sortByDate(await getCollection('blog', ({ data }) => !data.draft));
 
@@ -19,7 +20,7 @@ const topics = [...new Set(posts.flatMap((post) => post.data.tags))];
 
     <div class="relative mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
       <a
-        href="/"
+        href={withBase('/')}
         class="group inline-flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-accent"
       >
         <Icon

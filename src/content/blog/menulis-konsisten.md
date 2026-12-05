@@ -62,4 +62,4 @@ Kalau kamu sedang menunda untuk mulai menulis, mungkin yang kamu butuhkan bukan 
 
 Mulailah hari ini. Dua paragraf sudah cukup. Besok, dua paragraf lagi. Tidak perlu terburu-buru. Tulisan yang baik biasanya tumbuh dari kebiasaan yang tidak pernah heboh.
 
-Kalau kamu juga sedang belajar membangun ruang menulis sendiri di internet, saya menulis catatan tentang proses itu di artikel [Membangun Blog Pertama dengan Astro dan Tailwind CSS](/blog/membangun-blog-dengan-astro-dan-tailwind/).
+Kalau kamu juga sedang belajar membangun ruang menulis sendiri di internet, saya menulis catatan tentang proses itu di artikel [Membangun Blog Pertama dengan Astro dan Tailwind CSS](../membangun-blog-dengan-astro-dan-tailwind/).

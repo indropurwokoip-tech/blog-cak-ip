@@ -11,6 +11,7 @@ import {
   sortByDate,
   type Accent,
 } from '../../utils/format';
+import { withBase } from '../../utils/url';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -37,7 +38,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
   <article>
     <header class="mx-auto max-w-3xl px-5 pt-12 sm:px-8 sm:pt-16">
       <a
-        href="/blog"
+        href={withBase('/blog')}
         class="group inline-flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-accent"
       >
         <Icon
@@ -147,7 +148,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
               dan hal-hal kecil yang sering terlewat. Terima kasih sudah membaca.
             </p>
             <a
-              href="/about"
+              href={withBase('/about')}
               class="group mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent"
             >
               Kenali saya lebih dekat
@@ -172,7 +173,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
                 </h2>
               </div>
               <a
-                href="/blog"
+                href={withBase('/blog')}
                 class="group inline-flex items-center gap-1.5 text-xs font-semibold text-accent"
               >
                 Arsip
@@ -195,7 +196,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 
       <div class="mt-12 flex justify-center">
         <a
-          href="/blog"
+          href={withBase('/blog')}
           class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
         >
           <Icon name="arrow-left" size={15} />

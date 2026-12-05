@@ -6,6 +6,7 @@ import ArticleCard from '../components/ArticleCard.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, SOCIALS } from '../consts';
 import { sortByDate } from '../utils/format';
+import { withBase } from '../utils/url';
 
 const posts = sortByDate(
   await getCollection('blog', ({ data }) => !data.draft),
@@ -83,7 +84,7 @@ const posts = sortByDate(
               />
             </a>
             <a
-              href="/about"
+              href={withBase('/about')}
               class="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
             >
               Kenalan dulu
@@ -135,7 +136,7 @@ const posts = sortByDate(
         </div>
 
         <a
-          href="/blog"
+          href={withBase('/blog')}
           class="group inline-flex items-center gap-1.5 text-sm font-semibold text-accent"
         >
           Lihat semua
@@ -183,7 +184,7 @@ const posts = sortByDate(
         </div>
 
         <a
-          href="/about"
+          href={withBase('/about')}
           class="group inline-flex w-fit items-center gap-2 rounded-full border border-line bg-page px-5 py-3 text-sm font-semibold text-ink transition hover:border-accent/40 hover:bg-accent-soft hover:text-accent"
         >
           Baca selengkapnya

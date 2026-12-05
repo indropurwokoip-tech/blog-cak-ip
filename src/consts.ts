@@ -5,7 +5,7 @@ export const SITE = {
   author: 'Cak IP',
   role: 'Penulis & pembelajar',
   location: 'Surabaya, Indonesia',
-  url: 'https://cakip.dev',
+  url: 'https://indropurwokoip-tech.github.io/blog-cak-ip',
   email: 'halo@cakip.dev',
 } as const;
 

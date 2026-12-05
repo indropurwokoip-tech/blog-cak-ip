@@ -46,9 +46,28 @@ src/
 │     ├─ index.astro # Arsip
 │     └─ [slug].astro
 ├─ styles/global.css # Tailwind, tema warna, tipografi artikel
+├─ utils/            # Format tanggal, waktu baca, helper base path
 ├─ consts.ts         # Data situs, navigasi, media sosial
 └─ content.config.ts # Schema content collection
 ```
+
+## Deploy ke GitHub Pages
+
+Situs ini otomatis di-deploy ke GitHub Pages setiap kali ada push ke branch `main`.
+
+- **URL:** <https://indropurwokoip-tech.github.io/blog-cak-ip/>
+- **Workflow:** `.github/workflows/deploy.yml`
+- **Build:** `npm ci` lalu `npm run build` dengan `BASE_PATH=/blog-cak-ip`
+
+Karena ini *project site* (bukan `username.github.io`), situs dilayani dari sub-path `/blog-cak-ip/`. Semua tautan internal di `src/` memakai helper `withBase()` dari `src/utils/url.ts`, dan konfigurasi `base` di `astro.config.mjs` mengikuti variabel `BASE_PATH`. Di lokal, `BASE_PATH` kosong sehingga dev server tetap di <http://localhost:4321>.
+
+Saat menulis tautan antar-artikel di Markdown, gunakan tautan **relatif** agar tetap benar setelah deploy, misalnya:
+
+```md
+[Baca artikel lain](../nama-artikel-lain/)
+```
+
+Untuk memakai domain sendiri (misalnya `cakip.dev`), tambahkan custom domain di pengaturan GitHub Pages, lalu set `BASE_PATH=/` dan `SITE_URL=https://domain-anda` saat build.
 
 ## Menambah artikel
 
@@ -76,6 +95,6 @@ Nilai `accent` yang tersedia: `clay` dan `sage`. Untuk menyembunyikan artikel da
 - **Nama, deskripsi, email, media sosial:** ubah `src/consts.ts`.
 - **Warna dan tipografi:** ubah variabel tema di `src/styles/global.css`.
 - **Navigasi:** ubah `NAV_LINKS` di `src/consts.ts`.
-- **Domain:** sesuaikan `site` di `astro.config.mjs` dan `url` di `src/consts.ts`.
+- **Domain:** sesuaikan `site` di `astro.config.mjs`, `BASE_PATH`, dan `url` di `src/consts.ts`.
 
 Tautan media sosial saat ini memakai contoh (`@cakip`). Ganti dengan akun asli sebelum dipublikasikan.

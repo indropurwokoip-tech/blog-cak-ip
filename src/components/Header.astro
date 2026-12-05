@@ -1,8 +1,15 @@
 ---
 import { NAV_LINKS } from '../consts';
 import ThemeToggle from './ThemeToggle.astro';
+import { withBase } from '../utils/url';
 
-const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const rawPath = Astro.url.pathname;
+const path = (
+  base && (rawPath === base || rawPath.startsWith(`${base}/`))
+    ? rawPath.slice(base.length)
+    : rawPath
+).replace(/\/+$/, '') || '/';
 
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
@@ -11,7 +18,7 @@ const isActive = (href: string) =>
 <header class="sticky top-0 z-50 border-b border-line/80 bg-page/85 backdrop-blur-xl">
   <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-8">
     <a
-      href="/"
+      href={withBase('/')}
       class="group inline-flex items-baseline gap-0.5 text-ink"
       aria-label="Blog Cak IP — kembali ke beranda"
     >
@@ -27,7 +34,7 @@ const isActive = (href: string) =>
           const active = isActive(link.href);
           return (
             <a
-              href={link.href}
+              href={withBase(link.href)}
               aria-current={active ? 'page' : undefined}
               class:list={[
                 'relative rounded-full px-2 py-1.5 text-[13px] font-medium transition-colors sm:px-3 sm:text-sm',

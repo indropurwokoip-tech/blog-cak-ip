@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
 import { accentStyles, formatDate, readingTime, type Accent } from '../utils/format';
+import { withBase } from '../utils/url';
 
 interface Props {
   post: CollectionEntry<'blog'>;
@@ -15,7 +16,7 @@ const { title, description, pubDate, tags, accent } = post.data;
 const styles = accentStyles[accent as Accent] ?? accentStyles.clay;
 const minutes = readingTime(post.body);
 const number = String(index + 1).padStart(2, '0');
-const href = `/blog/${post.id}/`;
+const href = withBase(`/blog/${post.id}/`);
 ---
 
 <article
