@@ -69,6 +69,31 @@ Saat menulis tautan antar-artikel di Markdown, gunakan tautan **relatif** agar t
 
 Untuk memakai domain sendiri (misalnya `cakip.dev`), tambahkan custom domain di pengaturan GitHub Pages, lalu set `BASE_PATH=/` dan `SITE_URL=https://domain-anda` saat build.
 
+## Deploy ke WordPress (webhook)
+
+Workflow `.github/workflows/deploy-wp.yml` berjalan bersamaan setiap push ke `main`: build situs, mengemas isi `dist/` menjadi `site.zip`, lalu mengirimkannya ke webhook WordPress Anda.
+
+Konfigurasi di **Settings → Secrets and variables → Actions**:
+
+| Nama | Jenis | Wajib | Keterangan |
+| --- | --- | --- | --- |
+| `WP_WEBHOOK_URL` | Secret | Ya | URL endpoint webhook, mis. `https://contoh.com/wp-json/deploy/v1/upload` |
+| `WP_WEBHOOK_TOKEN` | Secret | Tidak | Dikirim sebagai `Authorization: Bearer <token>` |
+| `WP_WEBHOOK_FIELD` | Variable | Tidak | Nama field file, default `file` |
+| `WP_BASE_PATH` | Variable | Tidak | Base path WordPress, default `/` (root domain) |
+| `WP_SITE_URL` | Variable | Tidak | URL publik WordPress, untuk canonical & Open Graph |
+
+Format request: `POST` dengan `multipart/form-data` berisi:
+
+- `file` (atau `WP_WEBHOOK_FIELD`) → `site.zip`
+- `site` → `blog-cak-ip`
+- `commit` → SHA commit
+- `branch` → `main`
+
+Jika plugin webhook Anda memakai format lain (mis. JSON + base64, atau field bernama `zip`), cukup sesuaikan langkah terakhir di workflow. Selama `WP_WEBHOOK_URL` belum diisi, langkah upload dilewati dengan peringatan dan build tetap berhasil.
+
+> Kedua workflow (`deploy.yml` dan `deploy-wp.yml`) aktif bersamaan. Nonaktifkan salah satunya jika hanya ingin deploy ke satu tujuan.
+
 ## Menambah artikel
 
 Buat file baru di `src/content/blog/`, misalnya `catatan-baru.md`:
