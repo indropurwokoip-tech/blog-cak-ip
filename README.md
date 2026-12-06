@@ -73,15 +73,72 @@ Untuk memakai domain sendiri (misalnya `cakip.dev`), tambahkan custom domain di 
 
 Workflow `.github/workflows/deploy-wp.yml` berjalan bersamaan setiap push ke `main`: build situs, mengemas isi `dist/` menjadi `site.zip`, lalu mengirimkannya ke webhook WordPress Anda.
 
+### Cara menjalankan
+
+Workflow **tidak berjalan di dalam WordPress** — ia berjalan di GitHub Actions. WordPress hanya menjadi tujuan pengiriman ZIP.
+
+- **Otomatis:** `git push` ke branch `main`.
+- **Manual:** buka repo di GitHub → **Actions** → **Deploy to WordPress** → **Run workflow**.
+- **Dari WordPress:** perlu plugin tambahan yang memanggil GitHub API (`workflow_dispatch`). Ini terpisah dari penerima ZIP dan bisa dibuat jika diperlukan.
+
+### Penerima di WordPress
+
+WordPress belum punya endpoint untuk menerima ZIP secara bawaan. Sertakan file `wordpress/blog-deploy-receiver.php` ke server WordPress Anda:
+
+1. Upload file tersebut ke `wp-content/mu-plugins/blog-deploy-receiver.php` (buat folder `mu-plugins` jika belum ada). Plugin langsung aktif tanpa perlu diaktifkan.
+2. Tambahkan konstanta berikut di `wp-config.php` sebelum baris `/* That's all, stop editing! */`:
+
+   ```php
+   define('BLOG_DEPLOY_TOKEN', 'ganti-dengan-token-acak-minimal-32-karakter');
+   define('BLOG_DEPLOY_DIR', ABSPATH . 'catatan'); // folder tujuan
+   // define('BLOG_DEPLOY_MAX_BYTES', 104857600); // opsional, default 100 MB
+   ```
+
+   Buat token acak, misalnya:
+
+   ```powershell
+   -join ((48..57) + (65..90) + (97..122) | Get-Random -Count 48 | ForEach-Object { [char]$_ })
+   ```
+
+3. Pastikan folder tujuan dapat ditulis oleh PHP dan ekstensi **ZipArchive** aktif.
+4. Endpoint menjadi:
+
+   ```text
+   https://domain-anda.com/wp-json/blog-deploy/v1/upload
+   ```
+
+   Jika permalink WordPress masih *Plain*, gunakan:
+
+   ```text
+   https://domain-anda.com/?rest_route=/blog-deploy/v1/upload
+   ```
+
+Plugin akan memvalidasi token, menolak ZIP dengan path tidak aman, mengekstrak ke folder staging, lalu menukarnya dengan folder aktif. Folder lama disimpan sementara sebagai backup dan dihapus setelah berhasil.
+
+### Konfigurasi GitHub
+
 Konfigurasi di **Settings → Secrets and variables → Actions**:
 
 | Nama | Jenis | Wajib | Keterangan |
 | --- | --- | --- | --- |
-| `WP_WEBHOOK_URL` | Secret | Ya | URL endpoint webhook, mis. `https://contoh.com/wp-json/deploy/v1/upload` |
-| `WP_WEBHOOK_TOKEN` | Secret | Tidak | Dikirim sebagai `Authorization: Bearer <token>` |
-| `WP_WEBHOOK_FIELD` | Variable | Tidak | Nama field file, default `file` |
-| `WP_BASE_PATH` | Variable | Tidak | Base path WordPress, default `/` (root domain) |
-| `WP_SITE_URL` | Variable | Tidak | URL publik WordPress, untuk canonical & Open Graph |
+| `WP_WEBHOOK_URL` | Secret | Ya | URL endpoint penerima, mis. `https://domain-anda.com/wp-json/blog-deploy/v1/upload` |
+| `WP_WEBHOOK_TOKEN` | Secret | Ya | Harus sama dengan `BLOG_DEPLOY_TOKEN` |
+| `WP_WEBHOOK_FIELD` | Variable | Tidak | Nama field file, default `file` (biarkan kosong untuk plugin ini) |
+| `WP_BASE_PATH` | Variable | Tidak | Base path situs statis, mis. `/catatan`; kosong = `/` |
+| `WP_SITE_URL` | Variable | Tidak | Origin WordPress, mis. `https://domain-anda.com` |
+
+Contoh untuk situs statis di subfolder `/catatan/`:
+
+```powershell
+gh secret set WP_WEBHOOK_URL --body "https://domain-anda.com/wp-json/blog-deploy/v1/upload"
+gh secret set WP_WEBHOOK_TOKEN --body "token-yang-sama-dengan-wp-config"
+gh variable set WP_BASE_PATH --body "/catatan"
+gh variable set WP_SITE_URL --body "https://domain-anda.com"
+```
+
+Setelah itu jalankan workflow. Hasilnya dapat diakses di `https://domain-anda.com/catatan/`.
+
+Jika situs statis diletakkan di **subdomain** (mis. `blog.domain-anda.com`) atau di **root domain** tanpa WordPress, set `BLOG_DEPLOY_DIR` ke document root yang sesuai dan kosongkan `WP_BASE_PATH`.
 
 Format request: `POST` dengan `multipart/form-data` berisi:
 
