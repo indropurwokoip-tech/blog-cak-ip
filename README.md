@@ -157,7 +157,7 @@ Workflow `.github/workflows/auto-post.yml` menulis satu artikel biografi tokoh s
 
 - **Daftar tokoh:** `scripts/topics.json` berisi 25 tokoh. Artikel disimpan sebagai `src/content/blog/biografi-<slug>.md`.
 - **Anti-duplikasi:** tokoh dilewati jika file artikelnya sudah ada. Setelah semua tokoh habis, workflow berhenti dengan warning — tambahkan entri baru di `topics.json` untuk melanjutkan.
-- **Provider:** Gemini (`gemini-3.5-flash-lite`). Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
+- **Provider:** Gemini (`gemini-3.5-flash`). Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
 - **Gaya:** "Cak IP" — orang pertama reflektif, 1.000–1.400 kata.
 - **Gerbang kualitas:** `npm run build` dijalankan sebelum commit; artikel tidak di-commit jika schema Astro gagal.
 

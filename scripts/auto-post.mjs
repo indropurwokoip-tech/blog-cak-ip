@@ -31,7 +31,7 @@ const TOPICS_FILE = path.join(SCRIPT_DIR, 'topics.json');
 const AUTHOR = 'Cak IP';
 const AI_NOTE =
   '_Catatan: artikel ini disusun dengan bantuan AI. Koreksi fakta sangat diterima._';
-const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
+const DEFAULT_MODEL = 'gemini-3.5-flash';
 const API_BASE = (
   process.env.GEMINI_API_BASE ||
   'https://generativelanguage.googleapis.com/v1beta/models'
