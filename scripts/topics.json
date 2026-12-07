@@ -173,5 +173,180 @@
     "focus": "Komputer, Enigma, dan keberanian berpikir",
     "tags": ["Biografi", "Teknologi", "Sejarah"],
     "accent": "clay"
+  },
+  {
+    "slug": "jenderal-sudirman",
+    "name": "Jenderal Sudirman",
+    "focus": "Gerilya, kepemimpinan, dan kesetiaan pada rakyat",
+    "tags": ["Biografi", "Sejarah", "Kepemimpinan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "sultan-hasanuddin",
+    "name": "Sultan Hasanuddin",
+    "focus": "Perlawanan Makassar dan diplomasi VOC",
+    "tags": ["Biografi", "Sejarah", "Perlawanan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "teuku-umar",
+    "name": "Teuku Umar",
+    "focus": "Strategi gerilya Aceh dan keberanian",
+    "tags": ["Biografi", "Sejarah", "Perlawanan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "dewi-sartika",
+    "name": "Dewi Sartika",
+    "focus": "Pendidikan perempuan Sunda dan keberanian membuka sekolah",
+    "tags": ["Biografi", "Pendidikan", "Ketangguhan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "kh-ahmad-dahlan",
+    "name": "KH Ahmad Dahlan",
+    "focus": "Muhammadiyah dan pembaruan pendidikan Islam",
+    "tags": ["Biografi", "Pendidikan", "Agama"],
+    "accent": "sage"
+  },
+  {
+    "slug": "kh-hasyim-asyari",
+    "name": "KH Hasyim Asy'ari",
+    "focus": "Nahdlatul Ulama dan tradisi pesantren",
+    "tags": ["Biografi", "Agama", "Pendidikan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "ismail-marzuki",
+    "name": "Ismail Marzuki",
+    "focus": "Musik, lagu perjuangan, dan rasa kebangsaan",
+    "tags": ["Biografi", "Musik", "Sejarah"],
+    "accent": "sage"
+  },
+  {
+    "slug": "usmar-ismail",
+    "name": "Usmar Ismail",
+    "focus": "Film Indonesia dan keberanian bercerita",
+    "tags": ["Biografi", "Film", "Seni"],
+    "accent": "clay"
+  },
+  {
+    "slug": "sutan-takdir-alisjahbana",
+    "name": "Sutan Takdir Alisjahbana",
+    "focus": "Bahasa Indonesia dan semangat modernisme",
+    "tags": ["Biografi", "Sastra", "Bahasa"],
+    "accent": "sage"
+  },
+  {
+    "slug": "hb-jassin",
+    "name": "H.B. Jassin",
+    "focus": "Dokumentasi sastra dan keberpihakan pada penulis",
+    "tags": ["Biografi", "Sastra", "Sejarah"],
+    "accent": "clay"
+  },
+  {
+    "slug": "sapardi-djoko-damono",
+    "name": "Sapardi Djoko Damono",
+    "focus": "Puisi, kesederhanaan, dan keheningan",
+    "tags": ["Biografi", "Sastra", "Puisi"],
+    "accent": "sage"
+  },
+  {
+    "slug": "martha-christina-tiahahu",
+    "name": "Martha Christina Tiahahu",
+    "focus": "Perlawanan Maluku dan ketangguhan perempuan",
+    "tags": ["Biografi", "Sejarah", "Ketangguhan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "laksamana-malahayati",
+    "name": "Laksamana Malahayati",
+    "focus": "Laksamana perempuan Aceh dan pertahanan laut",
+    "tags": ["Biografi", "Sejarah", "Perlawanan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "agus-salim",
+    "name": "Agus Salim",
+    "focus": "Diplomasi, jurnalisme, dan kecerdasan",
+    "tags": ["Biografi", "Diplomasi", "Sejarah"],
+    "accent": "clay"
+  },
+  {
+    "slug": "mohammad-natsir",
+    "name": "Mohammad Natsir",
+    "focus": "Pendidikan, politik, dan integritas",
+    "tags": ["Biografi", "Politik", "Pendidikan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "isaac-newton",
+    "name": "Isaac Newton",
+    "focus": "Gravitasi, matematika, dan revolusi ilmu",
+    "tags": ["Biografi", "Sains", "Filsafat"],
+    "accent": "clay"
+  },
+  {
+    "slug": "charles-darwin",
+    "name": "Charles Darwin",
+    "focus": "Evolusi dan keberanian mengamati",
+    "tags": ["Biografi", "Sains", "Sejarah"],
+    "accent": "sage"
+  },
+  {
+    "slug": "galileo-galilei",
+    "name": "Galileo Galilei",
+    "focus": "Teleskop, heliosentrisme, dan konflik dengan otoritas",
+    "tags": ["Biografi", "Sains", "Kebebasan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "ibn-sina",
+    "name": "Ibn Sina",
+    "focus": "Kedokteran, filsafat, dan ensiklopedia ilmu",
+    "tags": ["Biografi", "Sains", "Kedokteran"],
+    "accent": "sage"
+  },
+  {
+    "slug": "al-khwarizmi",
+    "name": "Al-Khwarizmi",
+    "focus": "Aljabar dan fondasi matematika",
+    "tags": ["Biografi", "Sains", "Matematika"],
+    "accent": "clay"
+  },
+  {
+    "slug": "rumi",
+    "name": "Rumi",
+    "focus": "Puisi sufistik dan pencarian makna",
+    "tags": ["Biografi", "Sastra", "Filsafat"],
+    "accent": "sage"
+  },
+  {
+    "slug": "wolfgang-amadeus-mozart",
+    "name": "Wolfgang Amadeus Mozart",
+    "focus": "Musik klasik dan disiplin berkarya",
+    "tags": ["Biografi", "Musik", "Kreativitas"],
+    "accent": "clay"
+  },
+  {
+    "slug": "vincent-van-gogh",
+    "name": "Vincent van Gogh",
+    "focus": "Lukisan, warna, dan pergulatan batin",
+    "tags": ["Biografi", "Seni", "Ketangguhan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "katherine-johnson",
+    "name": "Katherine Johnson",
+    "focus": "Perhitungan orbit dan perempuan di NASA",
+    "tags": ["Biografi", "Sains", "Teknologi"],
+    "accent": "clay"
+  },
+  {
+    "slug": "grace-hopper",
+    "name": "Grace Hopper",
+    "focus": "Bahasa pemrograman dan budaya komputasi",
+    "tags": ["Biografi", "Teknologi", "Sains"],
+    "accent": "sage"
   }
 ]

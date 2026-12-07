@@ -155,7 +155,7 @@ Jika plugin webhook Anda memakai format lain (mis. JSON + base64, atau field ber
 
 Workflow `.github/workflows/auto-post.yml` menulis satu artikel biografi tokoh setiap hari (`0 0 * * *` = 07:00 WIB), lalu commit dan push ke `main`.
 
-- **Daftar tokoh:** `scripts/topics.json` berisi 25 tokoh. Artikel disimpan sebagai `src/content/blog/biografi-<slug>.md`.
+- **Daftar tokoh:** `scripts/topics.json` berisi 50 tokoh. Artikel disimpan sebagai `src/content/blog/biografi-<slug>.md`.
 - **Anti-duplikasi:** tokoh dilewati jika file artikelnya sudah ada. Setelah semua tokoh habis, workflow berhenti dengan warning — tambahkan entri baru di `topics.json` untuk melanjutkan.
 - **Provider:** Gemini (`gemini-3.5-flash`). Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
 - **Gaya:** "Cak IP" — orang pertama reflektif, 1.000–1.400 kata.
@@ -188,6 +188,17 @@ node scripts/auto-post.mjs --self-test     # uji validasi tanpa memanggil API
 Di GitHub: **Actions → Auto-post biography → Run workflow**. Isian `topic` dan `dry_run` opsional (khusus `workflow_dispatch`).
 
 > Artikel dihasilkan murni oleh AI tanpa grounding ke sumber eksternal. Tinjau artikel secara berkala; setiap artikel diakhiri catatan editor.
+
+### Pengingat kedaluwarsa PAT
+
+Workflow `.github/workflows/pat-expiry.yml` berjalan setiap Senin 08:00 WIB untuk memeriksa masa berlaku `AUTO_POST_PAT`. Tanggal kedaluwarsa dibaca dari header `github-authentication-token-expiration` pada respons GitHub API.
+
+- Membuat issue berlabel `pat-reminder` saat masa berlaku tinggal **30 hari atau kurang** (ditandai MENDESAK bila ≤7 hari).
+- Memperbarui issue yang sama pada pemeriksaan berikutnya, lalu menutupnya otomatis setelah PAT diperbarui.
+- Membuat issue peringatan bila token tidak valid atau dicabut.
+- Jika header tanggal tidak tersedia (mis. classic token), isi repository variable `AUTO_POST_PAT_EXPIRES` (format `YYYY-MM-DD`) sebagai cadangan.
+
+Uji manual: **Actions → PAT expiry reminder → Run workflow**.
 
 ## Menambah artikel
 

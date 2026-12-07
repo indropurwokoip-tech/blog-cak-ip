@@ -885,8 +885,8 @@ async function runSelfTest() {
   });
 
   const topics = await loadTopics();
-  check('topics.json berisi 25 tokoh unik', () => {
-    assert(topics.length === 25, `jumlah tokoh ${topics.length}, harus 25`);
+  check('topics.json berisi minimal 25 tokoh unik', () => {
+    assert(topics.length >= 25, `jumlah tokoh ${topics.length}, minimal 25`);
     assert(
       new Set(topics.map((item) => item.slug)).size === topics.length,
       'slug duplikat',

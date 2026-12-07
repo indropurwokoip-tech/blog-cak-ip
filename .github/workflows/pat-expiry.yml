@@ -1,0 +1,132 @@
+name: PAT expiry reminder
+
+on:
+  schedule:
+    # Setiap Senin 01:00 UTC = 08:00 WIB.
+    - cron: '0 1 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check AUTO_POST_PAT expiry
+        env:
+          PAT: ${{ secrets.AUTO_POST_PAT }}
+          EXPIRES_FALLBACK: ${{ vars.AUTO_POST_PAT_EXPIRES }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${PAT:-}" ]; then
+            echo "::warning::Secret AUTO_POST_PAT belum diatur."
+            exit 0
+          fi
+
+          ensure_label() {
+            gh label create pat-reminder --color FBCA04 --description "Pengingat kedaluwarsa token" >/dev/null 2>&1 || true
+          }
+
+          open_reminder() {
+            ensure_label
+            gh issue list --label pat-reminder --state open --json number --jq '.[0].number // empty' 2>/dev/null || true
+          }
+
+          upsert_issue() {
+            local title="$1"
+            local body="$2"
+            local number
+            number=$(open_reminder)
+            if [ -n "$number" ]; then
+              gh issue edit "$number" --title "$title" --body "$body"
+              gh issue comment "$number" --body "Pembaruan otomatis $(date -u +%F): $title"
+            else
+              gh issue create --title "$title" --body "$body" --label pat-reminder
+            fi
+          }
+
+          close_reminder() {
+            local number
+            number=$(open_reminder)
+            if [ -n "$number" ]; then
+              gh issue close "$number" --comment "Pengingat ditutup otomatis: masa berlaku PAT masih aman atau sudah diperbarui."
+            fi
+          }
+
+          headers=$(mktemp)
+          response=$(mktemp)
+          code=$(curl -sS -o "$response" -D "$headers" -w '%{http_code}' \
+            -H "Authorization: Bearer $PAT" \
+            -H "Accept: application/vnd.github+json" \
+            https://api.github.com/user || true)
+
+          if [ "$code" != "200" ]; then
+            upsert_issue \
+              "[pat-reminder] AUTO_POST_PAT bermasalah (HTTP $code)" \
+              "$(printf 'Pemeriksaan token gagal dengan HTTP **%s**.\n\nKemungkinan token kedaluwarsa, dicabut, atau salah. Perbarui `AUTO_POST_PAT` di Settings → Secrets and variables → Actions.\n\nRespons: `%s`' "$code" "$(head -c 300 "$response" | tr '\n' ' ')")"
+            exit 0
+          fi
+
+          expiry=$(grep -i '^github-authentication-token-expiration:' "$headers" | head -n 1 | cut -d' ' -f2- | tr -d '\r' || true)
+          expiry=$(printf '%s' "$expiry" | sed 's/^ *//; s/ *$//')
+
+          if [ -z "$expiry" ] && [ -n "${EXPIRES_FALLBACK:-}" ]; then
+            expiry="$EXPIRES_FALLBACK"
+          fi
+
+          if [ -z "$expiry" ]; then
+            echo "Token tidak memiliki tanggal kedaluwarsa yang bisa dibaca (mungkin classic token atau tanpa expiry). Pengingat dilewati."
+            close_reminder
+            exit 0
+          fi
+
+          if ! expiry_epoch=$(date -u -d "$expiry" +%s 2>/dev/null); then
+            echo "::warning::Format tanggal kedaluwarsa tidak dikenali: $expiry"
+            exit 0
+          fi
+
+          now_epoch=$(date -u +%s)
+          days_left=$(( (expiry_epoch - now_epoch) / 86400 ))
+          echo "AUTO_POST_PAT kedaluwarsa: $expiry ($days_left hari lagi)."
+
+          {
+            echo "### PAT expiry"
+            echo ""
+            echo "- Token: \`AUTO_POST_PAT\`"
+            echo "- Kedaluwarsa: **$expiry**"
+            echo "- Sisa: **$days_left hari**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$days_left" -gt 30 ]; then
+            close_reminder
+            exit 0
+          fi
+
+          if [ "$days_left" -le 7 ]; then
+            status="MENDESAK"
+          else
+            status="peringatan"
+          fi
+
+          body=$(printf '%s\n' \
+            "Token **AUTO_POST_PAT** akan kedaluwarsa pada **$expiry** (sekitar **$days_left hari** lagi — $status)." \
+            "" \
+            "Jika token kedaluwarsa:" \
+            "- Workflow \`auto-post.yml\` gagal di langkah push." \
+            "- Deploy otomatis dari commit bot berhenti." \
+            "" \
+            "## Cara memperbarui" \
+            "1. Buka https://github.com/settings/personal-access-tokens" \
+            "2. Edit token \`blog-cak-ip auto-post\`, lalu set **Contents: Read and write** (atau buat token baru)." \
+            "3. Jika membuat token baru, perbarui secret \`AUTO_POST_PAT\` di Settings → Secrets and variables → Actions." \
+            "4. Setelah selesai, issue ini ditutup otomatis pada pemeriksaan berikutnya." \
+            "" \
+            "_Dibuat otomatis oleh workflow pat-expiry.yml._")
+
+          upsert_issue "[pat-reminder] AUTO_POST_PAT kedaluwarsa dalam $days_left hari" "$body"
