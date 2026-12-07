@@ -1,0 +1,177 @@
+[
+  {
+    "slug": "soekarno",
+    "name": "Soekarno",
+    "focus": "Proklamasi, nasionalisme, dan arsitektur kebangsaan",
+    "tags": ["Biografi", "Sejarah", "Kepemimpinan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "mohammad-hatta",
+    "name": "Mohammad Hatta",
+    "focus": "Diplomasi, koperasi, dan integritas seorang wakil",
+    "tags": ["Biografi", "Sejarah", "Integritas"],
+    "accent": "sage"
+  },
+  {
+    "slug": "ra-kartini",
+    "name": "R.A. Kartini",
+    "focus": "Pendidikan perempuan dan keberanian surat-suratnya",
+    "tags": ["Biografi", "Sejarah", "Pendidikan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "ki-hadjar-dewantantara",
+    "name": "Ki Hadjar Dewantara",
+    "focus": "Taman Siswa dan pedagogi yang memanusiakan",
+    "tags": ["Biografi", "Pendidikan", "Filsafat"],
+    "accent": "sage"
+  },
+  {
+    "slug": "bj-habibie",
+    "name": "B.J. Habibie",
+    "focus": "Teknologi penerbangan dan transisi reformasi",
+    "tags": ["Biografi", "Teknologi", "Kepemimpinan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "sutan-sjahrir",
+    "name": "Sutan Sjahrir",
+    "focus": "Diplomasi dan sosial demokrasi",
+    "tags": ["Biografi", "Sejarah", "Politik"],
+    "accent": "sage"
+  },
+  {
+    "slug": "tan-malaka",
+    "name": "Tan Malaka",
+    "focus": "Revolusi dan pemikiran yang tak padam",
+    "tags": ["Biografi", "Sejarah", "Filsafat"],
+    "accent": "clay"
+  },
+  {
+    "slug": "pramoedya-ananta-toer",
+    "name": "Pramoedya Ananta Toer",
+    "focus": "Sastra dan ketahanan menulis",
+    "tags": ["Biografi", "Sastra", "Sejarah"],
+    "accent": "sage"
+  },
+  {
+    "slug": "chairil-anwar",
+    "name": "Chairil Anwar",
+    "focus": "Puisi dan semangat Generasi '45",
+    "tags": ["Biografi", "Sastra", "Puisi"],
+    "accent": "clay"
+  },
+  {
+    "slug": "affandi",
+    "name": "Affandi",
+    "focus": "Ekspresionisme dan proses melukis",
+    "tags": ["Biografi", "Seni", "Kreativitas"],
+    "accent": "sage"
+  },
+  {
+    "slug": "wr-supratman",
+    "name": "W.R. Supratman",
+    "focus": "Musik dan lahirnya Indonesia Raya",
+    "tags": ["Biografi", "Musik", "Sejarah"],
+    "accent": "clay"
+  },
+  {
+    "slug": "cut-nyak-dhien",
+    "name": "Cut Nyak Dhien",
+    "focus": "Perlawanan Aceh dan ketangguhan perempuan",
+    "tags": ["Biografi", "Sejarah", "Ketangguhan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "pangeran-diponegoro",
+    "name": "Pangeran Diponegoro",
+    "focus": "Perang Jawa dan pengasingan",
+    "tags": ["Biografi", "Sejarah", "Perlawanan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "pattimura",
+    "name": "Pattimura",
+    "focus": "Perlawanan Maluku dan harga kemerdekaan",
+    "tags": ["Biografi", "Sejarah", "Perlawanan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "buya-hamka",
+    "name": "Buya Hamka",
+    "focus": "Ulama, sastrawan, dan tafsir",
+    "tags": ["Biografi", "Agama", "Sastra"],
+    "accent": "clay"
+  },
+  {
+    "slug": "gus-dur",
+    "name": "Gus Dur",
+    "focus": "Pluralisme dan demokrasi",
+    "tags": ["Biografi", "Politik", "Pluralisme"],
+    "accent": "sage"
+  },
+  {
+    "slug": "albert-einstein",
+    "name": "Albert Einstein",
+    "focus": "Relativitas dan cara berpikir",
+    "tags": ["Biografi", "Sains", "Filsafat"],
+    "accent": "clay"
+  },
+  {
+    "slug": "marie-curie",
+    "name": "Marie Curie",
+    "focus": "Radioaktivitas dan perempuan dalam sains",
+    "tags": ["Biografi", "Sains", "Ketangguhan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "nikola-tesla",
+    "name": "Nikola Tesla",
+    "focus": "Listrik dan imajinasi",
+    "tags": ["Biografi", "Sains", "Kreativitas"],
+    "accent": "clay"
+  },
+  {
+    "slug": "leonardo-da-vinci",
+    "name": "Leonardo da Vinci",
+    "focus": "Seni, sains, dan rasa ingin tahu",
+    "tags": ["Biografi", "Seni", "Sains"],
+    "accent": "sage"
+  },
+  {
+    "slug": "nelson-mandela",
+    "name": "Nelson Mandela",
+    "focus": "Apartheid dan rekonsiliasi",
+    "tags": ["Biografi", "Politik", "Rekonsiliasi"],
+    "accent": "clay"
+  },
+  {
+    "slug": "mahatma-gandhi",
+    "name": "Mahatma Gandhi",
+    "focus": "Ahimsa dan jalan kemerdekaan",
+    "tags": ["Biografi", "Sejarah", "Filsafat"],
+    "accent": "sage"
+  },
+  {
+    "slug": "frida-kahlo",
+    "name": "Frida Kahlo",
+    "focus": "Seni dan ketahanan",
+    "tags": ["Biografi", "Seni", "Ketangguhan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "ada-lovelace",
+    "name": "Ada Lovelace",
+    "focus": "Awal komputasi dan imajinasi matematis",
+    "tags": ["Biografi", "Teknologi", "Sains"],
+    "accent": "sage"
+  },
+  {
+    "slug": "alan-turing",
+    "name": "Alan Turing",
+    "focus": "Komputer, Enigma, dan keberanian berpikir",
+    "tags": ["Biografi", "Teknologi", "Sejarah"],
+    "accent": "clay"
+  }
+]

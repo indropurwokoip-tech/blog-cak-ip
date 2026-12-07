@@ -1,0 +1,84 @@
+name: Auto-post biography
+
+on:
+  schedule:
+    # Setiap hari pukul 00:00 UTC = 07:00 WIB.
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Slug tokoh (opsional), mis. soekarno'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Cetak artikel tanpa commit'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-post
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # PAT diperlukan agar push bot memicu workflow deploy.
+          token: ${{ secrets.AUTO_POST_PAT || github.token }}
+
+      - name: Check token
+        env:
+          AUTO_POST_PAT: ${{ secrets.AUTO_POST_PAT }}
+        run: |
+          if [ -z "$AUTO_POST_PAT" ]; then
+            echo "::warning::Secret AUTO_POST_PAT belum diatur. Commit akan memakai GITHUB_TOKEN dan tidak memicu deploy otomatis."
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate article
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_MODEL: ${{ vars.AI_MODEL || 'gemini-2.5-flash' }}
+          TOPIC: ${{ inputs.topic }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node scripts/auto-post.mjs
+
+      - name: Validate build
+        if: ${{ inputs.dry_run != true }}
+        run: npm run build
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if [ -z "$(git status --porcelain -- src/content/blog)" ]; then
+            echo "Tidak ada artikel baru; tidak ada yang di-commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/blog
+          git commit -m "content: artikel biografi otomatis $(date -u +%F)"
+
+          # Antisipasi commit lain yang masuk selama proses generate.
+          git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+          echo "### Commit" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`$(git rev-parse --short HEAD)\` $(git log -1 --pretty=%s)" >> "$GITHUB_STEP_SUMMARY"

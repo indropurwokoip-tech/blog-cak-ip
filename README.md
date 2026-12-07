@@ -151,6 +151,44 @@ Jika plugin webhook Anda memakai format lain (mis. JSON + base64, atau field ber
 
 > Kedua workflow (`deploy.yml` dan `deploy-wp.yml`) aktif bersamaan. Nonaktifkan salah satunya jika hanya ingin deploy ke satu tujuan.
 
+## Artikel otomatis (Gemini)
+
+Workflow `.github/workflows/auto-post.yml` menulis satu artikel biografi tokoh setiap hari (`0 0 * * *` = 07:00 WIB), lalu commit dan push ke `main`.
+
+- **Daftar tokoh:** `scripts/topics.json` berisi 25 tokoh. Artikel disimpan sebagai `src/content/blog/biografi-<slug>.md`.
+- **Anti-duplikasi:** tokoh dilewati jika file artikelnya sudah ada. Setelah semua tokoh habis, workflow berhenti dengan warning — tambahkan entri baru di `topics.json` untuk melanjutkan.
+- **Provider:** Gemini (`gemini-2.5-flash`). Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
+- **Gaya:** "Cak IP" — orang pertama reflektif, 1.000–1.400 kata.
+- **Gerbang kualitas:** `npm run build` dijalankan sebelum commit; artikel tidak di-commit jika schema Astro gagal.
+
+### Secrets yang dibutuhkan
+
+| Nama | Wajib | Keterangan |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | Ya | API key dari Google AI Studio |
+| `AUTO_POST_PAT` | Disarankan | Fine-grained PAT repo ini dengan `Contents: Read and write`, agar push bot memicu deploy GitHub Pages/WordPress |
+
+```powershell
+gh secret set GEMINI_API_KEY --body "API_KEY_ANDA"
+gh secret set AUTO_POST_PAT --body "github_pat_..."
+```
+
+Tanpa `AUTO_POST_PAT`, artikel tetap masuk ke repo tetapi push memakai `GITHUB_TOKEN` yang **tidak memicu workflow deploy**. Deploy baru berjalan pada push berikutnya.
+
+### Menjalankan manual
+
+```powershell
+$env:GEMINI_API_KEY = "API_KEY_ANDA"
+npm run auto-post                          # tulis artikel berikutnya
+$env:DRY_RUN = "1"; npm run auto-post      # cetak saja, tanpa menulis
+$env:TOPIC = "soekarno"; npm run auto-post # paksa satu tokoh
+node scripts/auto-post.mjs --self-test     # uji validasi tanpa memanggil API
+```
+
+Di GitHub: **Actions → Auto-post biography → Run workflow**. Isian `topic` dan `dry_run` opsional (khusus `workflow_dispatch`).
+
+> Artikel dihasilkan murni oleh AI tanpa grounding ke sumber eksternal. Tinjau artikel secara berkala; setiap artikel diakhiri catatan editor.
+
 ## Menambah artikel
 
 Buat file baru di `src/content/blog/`, misalnya `catatan-baru.md`:
