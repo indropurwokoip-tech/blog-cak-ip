@@ -36,8 +36,9 @@ const API_BASE = (
   process.env.GEMINI_API_BASE ||
   'https://generativelanguage.googleapis.com/v1beta/models'
 ).replace(/\/+$/, '');
-const REQUEST_TIMEOUT_MS = 90_000;
+const REQUEST_TIMEOUT_MS = 240_000;
 const MAX_OUTPUT_TOKENS = 16_384;
+const NETWORK_ATTEMPTS = 2;
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 5_000;
 const MIN_WORDS = 900;
@@ -358,12 +359,17 @@ async function once(url, init) {
 async function requestWithRetry(url, init) {
   let lastError;
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+  for (let attempt = 1; attempt <= NETWORK_ATTEMPTS; attempt += 1) {
     try {
-      return await once(url, init);
+      const startedAt = Date.now();
+      const data = await once(url, init);
+      console.log(
+        `Respons Gemini diterima dalam ${((Date.now() - startedAt) / 1000).toFixed(1)} detik.`,
+      );
+      return data;
     } catch (error) {
       lastError = error;
-      if (!error.retryable || attempt === MAX_ATTEMPTS) throw error;
+      if (!error.retryable || attempt === NETWORK_ATTEMPTS) throw error;
 
       const delayMs = attempt * RETRY_DELAY_MS;
       console.warn(
