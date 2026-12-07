@@ -269,28 +269,34 @@ function validateArticle(raw, { topic, existingTitles = new Set() }) {
 }
 
 function buildPrompt(topic) {
-  return `Tulis satu artikel biografi untuk blog "Blog Cak IP".
+  return `Tulis satu artikel biografi untuk blog "Blog Cak IP" dalam Bahasa Indonesia.
 
 Tokoh: ${topic.name}
 Sudut bahasan: ${topic.focus}
 
+Struktur wajib (ikuti urutan ini):
+1. Pembuka: 2 paragraf cerita atau pengamatan pribadi yang mengantar ke kisah tokoh.
+2. Lima bagian dengan subjudul Markdown level dua (##). Setiap bagian berisi 2 paragraf. Gunakan tepat 5 subjudul.
+3. Penutup: 1 paragraf refleksi singkat.
+
 Ketentuan:
-- Bahasa Indonesia, gaya "Cak IP": orang pertama, reflektif, hangat, tidak menggurui.
-- Buka dengan cerita kecil atau pengamatan pribadi, lalu masuk ke kisah tokoh.
-- Panjang 1.000-1.400 kata dengan 4-6 subjudul Markdown level dua (##). Jangan memakai heading level satu (#).
-- Fokus pada perjalanan hidup, pilihan-pilihan penting, dan pelajaran yang relevan bagi pembaca.
-- Jangan mengarang kutipan langsung, angka statistik, tanggal, atau judul karya yang tidak Anda yakini. Bila ragu, tulis secara umum.
-- Jangan menyertakan tautan, URL, daftar pustaka, atau bagian "Sumber"/"Referensi".
-- Tanpa HTML, tanpa blok kode, tanpa tabel.
+- Total 1.100-1.400 kata. Jangan berhenti sebelum mencapai 1.100 kata.
+- Jangan memakai heading level satu (#), HTML, blok kode, tabel, tautan, atau URL.
+- Jangan mengarang kutipan langsung, angka statistik, atau tanggal yang tidak Anda yakini. Bila ragu, tulis secara umum.
 - Jangan menyebut diri sebagai AI atau model bahasa.
-- Akhiri dengan paragraf reflektif singkat.
+- Jangan menulis bagian "Sumber", "Referensi", atau "Daftar Pustaka".
+- Gaya "Cak IP": orang pertama, reflektif, hangat, tidak menggurui.
 
 Kembalikan JSON dengan field:
 - title: judul artikel, 20-120 karakter
 - description: ringkasan 80-160 karakter
-- body: Markdown lengkap tanpa frontmatter
+- body: Markdown lengkap sesuai struktur di atas, tanpa frontmatter
 - tags: 3-5 tag singkat
 - accent: "clay" atau "sage"`;
+}
+
+function buildRepairHint(message) {
+  return `${message} Perbaiki seluruh persyaratan sekaligus: body 1.100-1.400 kata, tepat 5 subjudul "##", tanpa HTML/blok kode/tautan/tabel, title 20-120 karakter, description 80-160 karakter.`;
 }
 
 function buildPayload(topic, hint) {
@@ -448,7 +454,7 @@ async function generateArticle({ topic, apiKey, model, existingTitles }) {
     } catch (error) {
       if (!(error instanceof ValidationError)) throw error;
 
-      hint = error.message;
+      hint = buildRepairHint(error.message);
       lastMessage = error.message;
       annotate(
         'warning',
