@@ -73,11 +73,15 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 
       <div class="mt-9 flex flex-wrap items-center gap-4 border-y border-line py-5">
         <div class="flex items-center gap-3">
-          <div
-            class="grid h-10 w-10 place-items-center rounded-full bg-accent-soft font-serif text-sm font-semibold text-accent ring-1 ring-line"
-          >
-            IP
-          </div>
+          <img
+            src={withBase('/avatar.jpg')}
+            alt={`Foto ${SITE.author}`}
+            width="512"
+            height="512"
+            loading="lazy"
+            decoding="async"
+            class="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-line"
+          />
           <div>
             <p class="text-sm font-semibold text-ink">{SITE.author}</p>
             <p class="text-[11px] text-muted">{SITE.role}</p>
@@ -131,11 +135,15 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
     <footer class="mx-auto mt-16 max-w-3xl px-5 sm:px-8">
       <div class="rounded-3xl border border-line bg-surface p-6 sm:p-8">
         <div class="flex flex-col gap-5 sm:flex-row sm:items-start">
-          <div
-            class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent-soft font-serif text-lg font-semibold text-accent ring-1 ring-line"
-          >
-            IP
-          </div>
+          <img
+            src={withBase('/avatar.jpg')}
+            alt={`Foto ${SITE.author}`}
+            width="512"
+            height="512"
+            loading="lazy"
+            decoding="async"
+            class="h-14 w-14 shrink-0 rounded-full object-cover ring-1 ring-line"
+          />
           <div>
             <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-muted">
               Ditulis oleh
