@@ -123,7 +123,7 @@ jobs:
             "" \
             "## Cara memperbarui" \
             "1. Buka https://github.com/settings/personal-access-tokens" \
-            "2. Edit token \`blog-cak-ip auto-post\`, lalu set **Contents: Read and write** (atau buat token baru)." \
+            "2. Edit token \`blog-cak-ip auto-post\`, perpanjang **Expiration**, dan pastikan **Contents: Read and write** (atau buat token baru)." \
             "3. Jika membuat token baru, perbarui secret \`AUTO_POST_PAT\` di Settings → Secrets and variables → Actions." \
             "4. Setelah selesai, issue ini ditutup otomatis pada pemeriksaan berikutnya." \
             "" \
