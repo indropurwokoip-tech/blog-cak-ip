@@ -6,7 +6,7 @@ export const SITE = {
   role: 'Penulis & pembelajar',
   location: 'Surabaya, Indonesia',
   url: 'https://indropurwokoip-tech.github.io/blog-cak-ip',
-  email: 'halo@cakip.dev',
+  email: 'indro.purwoko.ip@gmail.com',
 } as const;
 
 export const NAV_LINKS = [
@@ -16,18 +16,28 @@ export const NAV_LINKS = [
 ] as const;
 
 export const SOCIALS = [
-  { label: 'GitHub', handle: '@cakip', href: 'https://github.com/cakip', icon: 'github' },
+  {
+    label: 'GitHub',
+    handle: '@indropurwokoip-tech',
+    href: 'https://github.com/indropurwokoip-tech',
+    icon: 'github',
+  },
   {
     label: 'Instagram',
-    handle: '@cakip',
-    href: 'https://instagram.com/cakip',
+    handle: '@indropurwoko',
+    href: 'https://instagram.com/indropurwoko',
     icon: 'instagram',
   },
-  { label: 'X', handle: '@cakip', href: 'https://x.com/cakip', icon: 'x' },
+  {
+    label: 'X',
+    handle: '@indropurwoko',
+    href: 'https://x.com/indropurwoko',
+    icon: 'x',
+  },
   {
     label: 'Email',
-    handle: 'halo@cakip.dev',
-    href: 'mailto:halo@cakip.dev',
+    handle: 'indro.purwoko.ip@gmail.com',
+    href: 'mailto:indro.purwoko.ip@gmail.com',
     icon: 'mail',
   },
 ] as const;

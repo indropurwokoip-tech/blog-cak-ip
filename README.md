@@ -179,4 +179,4 @@ Nilai `accent` yang tersedia: `clay` dan `sage`. Untuk menyembunyikan artikel da
 - **Navigasi:** ubah `NAV_LINKS` di `src/consts.ts`.
 - **Domain:** sesuaikan `site` di `astro.config.mjs`, `BASE_PATH`, dan `url` di `src/consts.ts`.
 
-Tautan media sosial saat ini memakai contoh (`@cakip`). Ganti dengan akun asli sebelum dipublikasikan.
+Tautan media sosial dan email sudah diisi dengan akun asli. Perbarui di `src/consts.ts` jika berubah.
