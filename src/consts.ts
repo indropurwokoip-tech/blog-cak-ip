@@ -4,7 +4,7 @@ export const SITE = {
     'Catatan, cerita, dan pelajaran dari keseharian — ditulis pelan-pelan oleh Cak IP.',
   author: 'Cak IP',
   role: 'Petualang IT, Penulis & Pembelajar',
-  location: 'Surabaya, Indonesia',
+  location: 'Pondok Gede, Bekasi',
   url: 'https://indropurwokoip-tech.github.io/blog-cak-ip',
   email: 'indro.purwoko.ip@gmail.com',
 } as const;
