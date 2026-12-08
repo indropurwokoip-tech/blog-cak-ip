@@ -57,8 +57,11 @@ const VALID_ACCENTS = new Set(['clay', 'sage']);
 const FORBIDDEN_PHRASES = [
   'sebagai ai',
   'as an ai',
-  'language model',
-  'model bahasa',
+  'sebagai model bahasa',
+  'as a language model',
+  'saya adalah model bahasa',
+  'i am a language model',
+  'saya hanyalah model bahasa',
 ];
 
 const SYSTEM_PROMPT = `Anda adalah penulis kolom teknologi untuk "Blog Cak IP", blog pribadi berbahasa Indonesia.
