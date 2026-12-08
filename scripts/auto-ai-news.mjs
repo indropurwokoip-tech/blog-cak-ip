@@ -47,9 +47,9 @@ const API_BASE = (
 ).replace(/\/+$/, '');
 const REQUEST_TIMEOUT_MS = 240_000;
 const MAX_OUTPUT_TOKENS = 16_384;
-const NETWORK_ATTEMPTS = 2;
+const NETWORK_ATTEMPTS = 4;
 const MAX_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 5_000;
+const RETRY_DELAY_MS = 8_000;
 const MIN_WORDS = 1_000;
 const MAX_WORDS = 1_700;
 const TARGET_HEADINGS = 5;
