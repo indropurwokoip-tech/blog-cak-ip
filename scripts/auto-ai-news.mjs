@@ -451,7 +451,9 @@ function parseJsonObject(text) {
 }
 
 async function generateArticle({ topic, apiKey, model, existingTitles }) {
-  const url = `${API_BASE}/${encodeURIComponent(model)}:generateContent`;
+  const fallbackModel = 'gemini-3.5-flash-lite';
+  let currentModel = model;
+  let switched = currentModel === fallbackModel;
   let hint = '';
   let lastMessage = '';
 
@@ -461,6 +463,7 @@ async function generateArticle({ topic, apiKey, model, existingTitles }) {
         console.log(`Percobaan generate ${attempt}/${MAX_ATTEMPTS}...`);
       }
 
+      const url = `${API_BASE}/${encodeURIComponent(currentModel)}:generateContent`;
       const data = await requestWithRetry(url, {
         method: 'POST',
         headers: {
@@ -473,14 +476,32 @@ async function generateArticle({ topic, apiKey, model, existingTitles }) {
       const parsed = parseJsonObject(extractText(data));
       return validateArticle(parsed, { topic, existingTitles });
     } catch (error) {
-      if (!(error instanceof ValidationError)) throw error;
+      if (error instanceof ValidationError) {
+        hint = buildRepairHint(error.message);
+        lastMessage = error.message;
+        annotate(
+          'warning',
+          `Output AI belum valid (percobaan ${attempt}/${MAX_ATTEMPTS}): ${error.message}`,
+        );
+        continue;
+      }
 
-      hint = buildRepairHint(error.message);
-      lastMessage = error.message;
-      annotate(
-        'warning',
-        `Output AI belum valid (percobaan ${attempt}/${MAX_ATTEMPTS}): ${error.message}`,
-      );
+      const message = String(error.message || '');
+      const overloaded =
+        /HTTP (429|503)\b/.test(message) || /UNAVAILABLE|high demand/i.test(message);
+
+      if (overloaded && !switched) {
+        switched = true;
+        currentModel = fallbackModel;
+        lastMessage = message;
+        annotate(
+          'warning',
+          `Model ${model} sedang sibuk (${message}). Beralih ke ${fallbackModel}.`,
+        );
+        continue;
+      }
+
+      throw error;
     }
   }
 

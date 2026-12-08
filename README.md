@@ -208,7 +208,7 @@ Workflow `.github/workflows/auto-ai-news.yml` menulis satu artikel tentang tongg
 
 - **Daftar tonggak:** `scripts/ai-timeline.json` berisi 42 tonggak dari 1943 sampai 2026, disusun kronologis dari yang paling awal. Artikel disimpan sebagai `src/content/blog/ai-<slug>.md`.
 - **Anti-duplikasi:** setiap run memilih tonggak **paling awal yang belum punya artikel**. Karena urutannya tetap, topik tidak berulang. Setelah semua tonggak habis, workflow berhenti dengan warning — tambahkan entri baru di akhir `ai-timeline.json` untuk melanjutkan.
-- **Provider:** Gemini (`gemini-3.5-flash`). Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
+- **Provider:** Gemini (`gemini-3.5-flash`). Jika model utama sedang sibuk (HTTP 503/429), skrip otomatis beralih ke `gemini-3.5-flash-lite`. Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
 - **Gaya:** "Cak IP" — orang pertama reflektif, menjelaskan konteks, dampak, dan pelajaran tiap tonggak dalam 1.100–1.400 kata.
 - **Gerbang kualitas:** `npm run build` dijalankan sebelum commit; artikel tidak di-commit jika schema Astro gagal.
 - **Secret:** memakai `GEMINI_API_KEY` dan `AUTO_POST_PAT` yang sama dengan pipeline biografi.
