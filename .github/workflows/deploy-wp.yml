@@ -37,6 +37,10 @@ jobs:
           BASE_PATH: ${{ vars.WP_BASE_PATH }}
           # Set repository variable WP_SITE_URL agar canonical/OG memakai domain WordPress.
           SITE_URL: ${{ vars.WP_SITE_URL }}
+          # Analytics pengunjung (opsional) — sama seperti deploy GitHub Pages.
+          PUBLIC_CF_ANALYTICS_TOKEN: ${{ vars.CF_ANALYTICS_TOKEN }}
+          PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
+          PUBLIC_UMAMI_SCRIPT_URL: ${{ vars.UMAMI_SCRIPT_URL }}
 
       - name: Package dist into ZIP
         run: |

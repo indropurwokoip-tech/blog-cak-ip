@@ -5,7 +5,7 @@ import '../styles/global.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE } from '../consts';
+import { ANALYTICS, SITE } from '../consts';
 import { withBase } from '../utils/url';
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
   description?: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  analytics?: boolean;
 }
 
 const {
@@ -20,10 +21,14 @@ const {
   description = SITE.description,
   type = 'website',
   noindex = false,
+  analytics = true,
 } = Astro.props;
 
 const pageTitle = title === SITE.title ? title : `${title} — ${SITE.title}`;
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const cloudflareToken = analytics ? ANALYTICS.cloudflareToken : '';
+const umamiWebsiteId = analytics ? ANALYTICS.umamiWebsiteId : '';
+const analyticsHost = Astro.site?.host ?? new URL(SITE.url).host;
 ---
 
 <!doctype html>
@@ -52,6 +57,28 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
     <link rel="alternate icon" href={withBase('/favicon.ico')} sizes="any" />
     <link rel="canonical" href={canonicalURL} />
+
+    {
+      cloudflareToken && (
+        <script
+          is:inline
+          defer
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon={JSON.stringify({ token: cloudflareToken })}
+        />
+      )
+    }
+    {
+      !cloudflareToken && umamiWebsiteId && (
+        <script
+          is:inline
+          async
+          src={ANALYTICS.umamiScriptUrl}
+          data-website-id={umamiWebsiteId}
+          data-domains={analyticsHost}
+        />
+      )
+    }
 
     <meta property="og:type" content={type} />
     <meta property="og:site_name" content={SITE.title} />

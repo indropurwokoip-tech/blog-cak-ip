@@ -2,10 +2,28 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import { ANALYTICS } from '../consts';
 import { formatDate, readingTime, sortByDate } from '../utils/format';
 import { withBase } from '../utils/url';
 
 const posts = sortByDate(await getCollection('blog', ({ data }) => !data.draft));
+
+function analyticsOrigin(scriptUrl: string) {
+  try {
+    return new URL(scriptUrl).origin;
+  } catch {
+    return 'https://cloud.umami.is';
+  }
+}
+
+const analyticsDashboard = ANALYTICS.cloudflareToken
+  ? {
+      name: 'Cloudflare Web Analytics',
+      url: 'https://dash.cloudflare.com/?to=/:account/web-analytics',
+    }
+  : ANALYTICS.umamiWebsiteId
+    ? { name: 'Umami', url: analyticsOrigin(ANALYTICS.umamiScriptUrl) }
+    : null;
 
 const articles = posts.map((post) => ({
   id: post.id,
@@ -21,6 +39,7 @@ const articles = posts.map((post) => ({
   title="Dashboard"
   description="Pantau jumlah tayangan artikel Blog Cak IP. Data disimpan sementara di LocalStorage browser."
   noindex
+  analytics={false}
 >
   <section class="relative overflow-hidden border-b border-line/70">
     <div class="hero-glow pointer-events-none absolute inset-0 opacity-80" aria-hidden="true"></div>
@@ -222,9 +241,45 @@ const articles = posts.map((post) => ({
 
     <p class="mt-8 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
       <Icon name="bar-chart" size={14} class="mt-0.5 shrink-0 text-accent" />
-      Catatan: data ini bukan analitik server. Menghapus data situs di browser, memakai mode
-      privat, atau membuka blog dari perangkat lain akan menampilkan angka yang berbeda.
+      Catatan: angka di tabel ini disimpan di browser Anda, bukan analitik server. Menghapus
+      data situs, memakai mode privat, atau membuka blog dari perangkat lain akan menampilkan
+      angka yang berbeda.
     </p>
+
+    {
+      analyticsDashboard ? (
+        <p class="mt-4 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
+          <Icon name="trending-up" size={14} class="mt-0.5 shrink-0 text-accent" />
+          <span>
+            Statistik semua pengunjung lintas perangkat tersedia di{' '}
+            <a
+              href={analyticsDashboard.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-semibold text-accent underline decoration-accent/30 underline-offset-4 transition hover:decoration-accent"
+            >
+              {analyticsDashboard.name}
+            </a>
+            . Dashboard ini tetap menampilkan data lokal browser Anda.
+          </span>
+        </p>
+      ) : (
+        <p class="mt-4 flex items-start gap-2.5 text-xs leading-relaxed text-muted">
+          <Icon name="database" size={14} class="mt-0.5 shrink-0 text-accent" />
+          <span>
+            Analytics pengunjung belum diaktifkan. Isi repository variable
+            <code class="mx-1 rounded bg-page px-1.5 py-0.5 text-[0.72rem] text-ink">
+              CF_ANALYTICS_TOKEN
+            </code>
+            atau
+            <code class="mx-1 rounded bg-page px-1.5 py-0.5 text-[0.72rem] text-ink">
+              UMAMI_WEBSITE_ID
+            </code>
+            untuk melihat statistik semua pengunjung.
+          </span>
+        </p>
+      )
+    }
   </section>
 </BaseLayout>
 

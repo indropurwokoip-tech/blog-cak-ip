@@ -15,6 +15,26 @@ export const NAV_LINKS = [
   { label: 'Tentang', href: '/about' },
 ] as const;
 
+/**
+ * Analytics pengunjung (opsional).
+ *
+ * Nilai dibaca saat build dari environment variable, sehingga bisa diatur
+ * lewat repository variable GitHub Actions tanpa mengubah kode.
+ * Isi salah satu (Cloudflare diprioritaskan bila keduanya diisi):
+ * - PUBLIC_CF_ANALYTICS_TOKEN  → Cloudflare Web Analytics
+ * - PUBLIC_UMAMI_WEBSITE_ID    → Umami Cloud / self-hosted
+ * - PUBLIC_UMAMI_SCRIPT_URL    → opsional, untuk Umami self-hosted
+ */
+const env = import.meta.env as unknown as Record<string, string | undefined>;
+const envValue = (key: string) => (env[key] ?? '').trim();
+
+export const ANALYTICS = {
+  cloudflareToken: envValue('PUBLIC_CF_ANALYTICS_TOKEN'),
+  umamiWebsiteId: envValue('PUBLIC_UMAMI_WEBSITE_ID'),
+  umamiScriptUrl:
+    envValue('PUBLIC_UMAMI_SCRIPT_URL') || 'https://cloud.umami.is/script.js',
+} as const;
+
 export const SOCIALS = [
   {
     label: 'GitHub',

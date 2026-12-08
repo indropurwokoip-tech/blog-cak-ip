@@ -239,7 +239,52 @@ Halaman `/dashboard` menampilkan ringkasan pembaca: total tayangan, jumlah artik
 - **Reset:** tombol **Reset data** di dashboard menghapus seluruh data tayangan di browser tersebut setelah konfirmasi.
 - **Pengujian:** buka beberapa artikel, lalu buka `/dashboard`; tabel otomatis diurutkan dari tayangan terbanyak.
 
-> Dashboard ini untuk pemantauan lokal. Untuk analitik nyata lintas perangkat, gunakan layanan analitik terpisah.
+> Dashboard ini untuk pemantauan lokal. Untuk analitik lintas perangkat, aktifkan layanan analytics pada bagian berikut.
+
+## Analytics pengunjung
+
+Dashboard `/dashboard` hanya menyimpan data di browser pengunjung. Untuk melihat statistik **semua pengunjung** — pengunjung unik, page views, perangkat, negara, dan artikel terpopuler — situs mendukung dua layanan analytics yang aktif otomatis saat token/ID diisi.
+
+Skrip analytics hanya disisipkan saat build jika variabelnya tersedia. Halaman `/dashboard` tidak ikut dilacak. Jika Cloudflare dan Umami sama-sama diisi, Cloudflare yang dipakai.
+
+### Cloudflare Web Analytics (disarankan)
+
+1. Buka <https://dash.cloudflare.com/> → **Web Analytics** → **Add a site**.
+2. Isi host situs (mis. `indropurwokoip-tech.github.io`), lalu salin **beacon token**.
+3. Simpan sebagai repository variable:
+
+   ```powershell
+   gh variable set CF_ANALYTICS_TOKEN --body "TOKEN_BEACON"
+   ```
+
+4. Jalankan ulang **Deploy to GitHub Pages** (atau push commit baru) agar skrip ikut ter-build.
+
+### Umami
+
+1. Buat website di <https://cloud.umami.is/>, lalu salin **Website ID**.
+2. Simpan sebagai repository variable:
+
+   ```powershell
+   gh variable set UMAMI_WEBSITE_ID --body "WEBSITE_ID"
+   ```
+
+3. Untuk Umami self-hosted, atur juga URL script:
+
+   ```powershell
+   gh variable set UMAMI_SCRIPT_URL --body "https://umami.domain-anda/script.js"
+   ```
+
+### Menguji di lokal
+
+Buat file `.env` (tidak di-commit) berisi salah satu variabel, lalu jalankan `npm run dev`:
+
+```dotenv
+PUBLIC_CF_ANALYTICS_TOKEN=token_anda
+# atau
+PUBLIC_UMAMI_WEBSITE_ID=website_id_anda
+```
+
+> Token Cloudflare dan Website ID Umami bukan rahasia karena memang tampil di HTML publik. Jangan menaruh kredensial analytics yang bersifat rahasia di repository variable.
 
 ## Menambah artikel
 
