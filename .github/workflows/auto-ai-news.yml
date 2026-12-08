@@ -1,0 +1,100 @@
+name: Auto-post AI news
+
+on:
+  schedule:
+    # Setiap 2 hari pukul 00:00 UTC = 07:00 WIB.
+    - cron: '0 0 */2 * *'
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Slug tonggak (opsional), mis. transformer'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Cetak artikel tanpa commit'
+        required: false
+        type: boolean
+        default: false
+      model:
+        description: 'Override model Gemini (opsional)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+# Kelompok yang sama dengan auto-post.yml agar kedua pipeline
+# tidak saling menimpa saat commit dan push pada jam yang sama.
+concurrency:
+  group: auto-post
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # PAT diperlukan agar push bot memicu workflow deploy.
+          token: ${{ secrets.AUTO_POST_PAT || github.token }}
+
+      - name: Check token
+        env:
+          AUTO_POST_PAT: ${{ secrets.AUTO_POST_PAT }}
+        run: |
+          if [ -z "$AUTO_POST_PAT" ]; then
+            echo "::warning::Secret AUTO_POST_PAT belum diatur. Commit akan memakai GITHUB_TOKEN dan tidak memicu deploy otomatis."
+          fi
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate article
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_MODEL: ${{ inputs.model || vars.AI_MODEL || 'gemini-3.5-flash' }}
+          TOPIC: ${{ inputs.topic }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: node scripts/auto-ai-news.mjs
+
+      - name: Validate build
+        if: ${{ inputs.dry_run != true }}
+        run: npm run build
+
+      - name: Commit and push
+        if: ${{ inputs.dry_run != true }}
+        run: |
+          if [ -z "$(git status --porcelain -- src/content/blog)" ]; then
+            echo "Tidak ada artikel baru; tidak ada yang di-commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/blog
+          git commit -m "content: artikel perkembangan AI otomatis $(date -u +%F)"
+
+          # Antisipasi commit lain yang masuk selama proses generate.
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}"
+            if git push origin "HEAD:${GITHUB_REF_NAME}"; then
+              break
+            fi
+            if [ "$attempt" = "3" ]; then
+              echo "::error::Push gagal setelah 3 percobaan."
+              exit 1
+            fi
+            echo "Push gagal, mencoba lagi dalam 10 detik..."
+            sleep 10
+          done
+
+          echo "### Commit" >> "$GITHUB_STEP_SUMMARY"
+          echo "- \`$(git rev-parse --short HEAD)\` $(git log -1 --pretty=%s)" >> "$GITHUB_STEP_SUMMARY"

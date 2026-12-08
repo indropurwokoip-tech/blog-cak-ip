@@ -200,6 +200,33 @@ Workflow `.github/workflows/pat-expiry.yml` berjalan setiap Senin 08:00 WIB untu
 
 Uji manual: **Actions → PAT expiry reminder → Run workflow**.
 
+## Artikel otomatis: Perkembangan AI
+
+Workflow `.github/workflows/auto-ai-news.yml` menulis satu artikel tentang tonggak perkembangan kecerdasan buatan setiap **2 hari** (`0 0 */2 * *` = 07:00 WIB pada tanggal 1, 3, 5, dan seterusnya), lalu commit dan push ke `main`.
+
+> Workflow ini sengaja diberi nama `auto-ai-news.yml`, bukan `auto-post.yml`, karena nama terakhir sudah dipakai pipeline biografi harian. Keduanya berbagi grup concurrency `auto-post` agar tidak saling menimpa saat push.
+
+- **Daftar tonggak:** `scripts/ai-timeline.json` berisi 42 tonggak dari 1943 sampai 2026, disusun kronologis dari yang paling awal. Artikel disimpan sebagai `src/content/blog/ai-<slug>.md`.
+- **Anti-duplikasi:** setiap run memilih tonggak **paling awal yang belum punya artikel**. Karena urutannya tetap, topik tidak berulang. Setelah semua tonggak habis, workflow berhenti dengan warning — tambahkan entri baru di akhir `ai-timeline.json` untuk melanjutkan.
+- **Provider:** Gemini (`gemini-3.5-flash`). Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
+- **Gaya:** "Cak IP" — orang pertama reflektif, menjelaskan konteks, dampak, dan pelajaran tiap tonggak dalam 1.100–1.400 kata.
+- **Gerbang kualitas:** `npm run build` dijalankan sebelum commit; artikel tidak di-commit jika schema Astro gagal.
+- **Secret:** memakai `GEMINI_API_KEY` dan `AUTO_POST_PAT` yang sama dengan pipeline biografi.
+
+### Menjalankan manual
+
+```powershell
+$env:GEMINI_API_KEY = "API_KEY_ANDA"
+npm run auto-ai-news                              # tulis tonggak berikutnya
+$env:DRY_RUN = "1"; npm run auto-ai-news          # cetak saja, tanpa menulis
+$env:TOPIC = "transformer"; npm run auto-ai-news  # paksa satu tonggak
+node scripts/auto-ai-news.mjs --self-test         # uji validasi tanpa memanggil API
+```
+
+Di GitHub: **Actions → Auto-post AI news → Run workflow**. Isian `topic`, `dry_run`, dan `model` opsional (khusus `workflow_dispatch`).
+
+> Sama seperti artikel biografi, artikel AI dihasilkan tanpa grounding ke sumber eksternal. Tinjau secara berkala; setiap artikel diakhiri catatan editor.
+
 ## Menambah artikel
 
 Buat file baru di `src/content/blog/`, misalnya `catatan-baru.md`:

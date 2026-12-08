@@ -1,0 +1,338 @@
+[
+  {
+    "slug": "neuron-buatan-mcculloch-pitts",
+    "name": "Neuron Buatan McCulloch dan Pitts",
+    "year": 1943,
+    "focus": "Model matematis pertama untuk sel saraf dan awal gagasan jaringan saraf buatan",
+    "tags": ["Kecerdasan Buatan", "Sejarah AI", "Neurosains"],
+    "accent": "clay"
+  },
+  {
+    "slug": "uji-turing",
+    "name": "Ujian Turing",
+    "year": 1950,
+    "focus": "Pertanyaan apakah mesin bisa berpikir dan cara mengukurnya lewat percakapan",
+    "tags": ["Kecerdasan Buatan", "Filsafat", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "snarc-dan-mesin-belajar",
+    "name": "SNARC dan Mesin Pembelajaran Pertama",
+    "year": 1951,
+    "focus": "Eksperimen jaringan saraf yang belajar meniru labirin dari pengalaman",
+    "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
+    "slug": "konferensi-dartmouth",
+    "name": "Konferensi Dartmouth",
+    "year": 1956,
+    "focus": "Momen istilah artificial intelligence lahir dan disiplin ini dimulai",
+    "tags": ["Kecerdasan Buatan", "Sejarah AI", "Riset"],
+    "accent": "sage"
+  },
+  {
+    "slug": "perceptron",
+    "name": "Perceptron",
+    "year": 1957,
+    "focus": "Mesin yang bisa belajar mengenali pola dan harapan besar di baliknya",
+    "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
+    "slug": "lisp",
+    "name": "LISP dan Bahasa untuk Simbol",
+    "year": 1958,
+    "focus": "Bahasa pemrograman yang membuat riset kecerdasan buatan bisa tumbuh",
+    "tags": ["Kecerdasan Buatan", "Pemrograman", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "program-dam-samuel",
+    "name": "Program Dam Samuel",
+    "year": 1959,
+    "focus": "Istilah machine learning dan mesin yang belajar dari pengalaman bermain",
+    "tags": ["Kecerdasan Buatan", "Machine Learning", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
+    "slug": "eliza",
+    "name": "ELIZA",
+    "year": 1966,
+    "focus": "Chatbot pertama dan ilusi percakapan yang membuat manusia merasa dipahami",
+    "tags": ["Kecerdasan Buatan", "Chatbot", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "shrdlu",
+    "name": "SHRDLU dan Dunia Balok",
+    "year": 1970,
+    "focus": "Mesin yang memahami bahasa lewat dunia kecil yang bisa dimanipulasi",
+    "tags": ["Kecerdasan Buatan", "Bahasa Alami", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
+    "slug": "prolog",
+    "name": "PROLOG dan Pemrograman Logika",
+    "year": 1972,
+    "focus": "Logika sebagai bahasa program dan impian penalaran simbolik",
+    "tags": ["Kecerdasan Buatan", "Pemrograman", "Logika"],
+    "accent": "sage"
+  },
+  {
+    "slug": "laporan-lighthill",
+    "name": "Laporan Lighthill dan Musim Dingin AI Pertama",
+    "year": 1973,
+    "focus": "Kritik yang memangkas dana riset dan pelajaran soal janji berlebihan",
+    "tags": ["Kecerdasan Buatan", "Sejarah AI", "Riset"],
+    "accent": "clay"
+  },
+  {
+    "slug": "mycin",
+    "name": "MYCIN dan Sistem Pakar Medis",
+    "year": 1976,
+    "focus": "Penalaran berbasis aturan untuk mendiagnosis infeksi dan batas kepercayaannya",
+    "tags": ["Kecerdasan Buatan", "Sistem Pakar", "Kesehatan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "xcon-dan-ledakan-sistem-pakar",
+    "name": "XCON dan Ledakan Sistem Pakar",
+    "year": 1980,
+    "focus": "Sistem pakar yang dipakai industri dan gelombang komersialisasi AI",
+    "tags": ["Kecerdasan Buatan", "Sistem Pakar", "Industri"],
+    "accent": "clay"
+  },
+  {
+    "slug": "jaringan-hopfield",
+    "name": "Jaringan Hopfield",
+    "year": 1982,
+    "focus": "Memori asosiatif dan kebangkitan kembali jaringan saraf",
+    "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "backpropagation",
+    "name": "Backpropagation",
+    "year": 1986,
+    "focus": "Algoritma yang membuat jaringan saraf berlapis bisa dilatih",
+    "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Machine Learning"],
+    "accent": "clay"
+  },
+  {
+    "slug": "musim-dingin-ai-kedua",
+    "name": "Musim Dingin AI Kedua",
+    "year": 1987,
+    "focus": "Runtuhnya pasar mesin AI dan pelajaran soal ekspektasi yang terlalu tinggi",
+    "tags": ["Kecerdasan Buatan", "Sejarah AI", "Bisnis"],
+    "accent": "sage"
+  },
+  {
+    "slug": "lenet",
+    "name": "LeNet dan Pengenalan Digit",
+    "year": 1989,
+    "focus": "Jaringan konvolusi awal untuk membaca angka tulisan tangan",
+    "tags": ["Kecerdasan Buatan", "Visi Komputer", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
+    "slug": "lstm",
+    "name": "LSTM",
+    "year": 1997,
+    "focus": "Memori jangka panjang untuk data berurutan dan fondasinya bagi model modern",
+    "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Bahasa"],
+    "accent": "sage"
+  },
+  {
+    "slug": "deep-blue",
+    "name": "Deep Blue Mengalahkan Kasparov",
+    "year": 1997,
+    "focus": "Catur, pencarian komputasi, dan batas antara perhitungan dan intuisi",
+    "tags": ["Kecerdasan Buatan", "Catur", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
+    "slug": "kebangkitan-deep-learning",
+    "name": "Kebangkitan Deep Learning",
+    "year": 2006,
+    "focus": "Jaringan saraf dalam kembali dipercaya setelah lama diabaikan",
+    "tags": ["Kecerdasan Buatan", "Deep Learning", "Riset"],
+    "accent": "sage"
+  },
+  {
+    "slug": "imagenet",
+    "name": "ImageNet",
+    "year": 2009,
+    "focus": "Data besar dan tolok ukur yang mengubah arah visi komputer",
+    "tags": ["Kecerdasan Buatan", "Visi Komputer", "Data"],
+    "accent": "clay"
+  },
+  {
+    "slug": "watson-jeopardy",
+    "name": "Watson di Jeopardy!",
+    "year": 2011,
+    "focus": "Pemrosesan bahasa alami dan penalaran cepat di panggung kuis",
+    "tags": ["Kecerdasan Buatan", "Bahasa Alami", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "alexnet",
+    "name": "AlexNet",
+    "year": 2012,
+    "focus": "Lompatan akurasi visi komputer yang memicu era deep learning",
+    "tags": ["Kecerdasan Buatan", "Deep Learning", "Visi Komputer"],
+    "accent": "clay"
+  },
+  {
+    "slug": "gan",
+    "name": "Generative Adversarial Networks",
+    "year": 2014,
+    "focus": "Dua jaringan yang saling bersaing untuk menciptakan data baru",
+    "tags": ["Kecerdasan Buatan", "AI Generatif", "Jaringan Saraf"],
+    "accent": "sage"
+  },
+  {
+    "slug": "resnet",
+    "name": "ResNet dan Jaringan Sangat Dalam",
+    "year": 2015,
+    "focus": "Lompatan arsitektur yang membuat jaringan sangat dalam bisa dilatih",
+    "tags": ["Kecerdasan Buatan", "Deep Learning", "Arsitektur"],
+    "accent": "clay"
+  },
+  {
+    "slug": "alphago",
+    "name": "AlphaGo Melawan Lee Sedol",
+    "year": 2016,
+    "focus": "Permainan Go, intuisi mesin, dan batas baru pencarian",
+    "tags": ["Kecerdasan Buatan", "Reinforcement Learning", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "transformer",
+    "name": "Arsitektur Transformer",
+    "year": 2017,
+    "focus": "Mekanisme atensi yang menjadi fondasi model bahasa modern",
+    "tags": ["Kecerdasan Buatan", "Deep Learning", "Bahasa"],
+    "accent": "clay"
+  },
+  {
+    "slug": "bert-dan-gpt",
+    "name": "BERT dan GPT",
+    "year": 2018,
+    "focus": "Pra-pelatihan bahasa dan dua arah berbeda menuju model serbaguna",
+    "tags": ["Kecerdasan Buatan", "Bahasa Alami", "Model Bahasa"],
+    "accent": "sage"
+  },
+  {
+    "slug": "gpt-2",
+    "name": "GPT-2 dan Debat Rilis Bertahap",
+    "year": 2019,
+    "focus": "Model bahasa generatif, kualitas teks, dan etika publikasi",
+    "tags": ["Kecerdasan Buatan", "Model Bahasa", "Etika"],
+    "accent": "clay"
+  },
+  {
+    "slug": "gpt-3",
+    "name": "GPT-3 dan Pembelajaran In-Context",
+    "year": 2020,
+    "focus": "Skala besar, prompt, dan cara baru memakai model bahasa",
+    "tags": ["Kecerdasan Buatan", "Model Bahasa", "AI Generatif"],
+    "accent": "sage"
+  },
+  {
+    "slug": "alphafold-2",
+    "name": "AlphaFold 2",
+    "year": 2020,
+    "focus": "Prediksi struktur protein dan dampak AI bagi sains",
+    "tags": ["Kecerdasan Buatan", "Sains", "Protein"],
+    "accent": "clay"
+  },
+  {
+    "slug": "clip-dan-dalle",
+    "name": "CLIP dan DALL·E",
+    "year": 2021,
+    "focus": "Menghubungkan teks dan gambar, awal generasi visual",
+    "tags": ["Kecerdasan Buatan", "AI Generatif", "Visi Komputer"],
+    "accent": "sage"
+  },
+  {
+    "slug": "github-copilot",
+    "name": "GitHub Copilot",
+    "year": 2021,
+    "focus": "Asisten kode dan perubahan cara programmer bekerja",
+    "tags": ["Kecerdasan Buatan", "Pemrograman", "Produktivitas"],
+    "accent": "clay"
+  },
+  {
+    "slug": "stable-diffusion",
+    "name": "Stable Diffusion",
+    "year": 2022,
+    "focus": "Model gambar terbuka yang menyebar luas ke publik",
+    "tags": ["Kecerdasan Buatan", "AI Generatif", "Seni"],
+    "accent": "sage"
+  },
+  {
+    "slug": "chatgpt",
+    "name": "ChatGPT",
+    "year": 2022,
+    "focus": "Antarmuka percakapan yang membawa AI generatif ke kehidupan sehari-hari",
+    "tags": ["Kecerdasan Buatan", "Chatbot", "AI Generatif"],
+    "accent": "clay"
+  },
+  {
+    "slug": "gpt-4",
+    "name": "GPT-4 dan Model Multimodal",
+    "year": 2023,
+    "focus": "Kemampuan lintas teks dan gambar serta ujian profesi",
+    "tags": ["Kecerdasan Buatan", "Model Bahasa", "Multimodal"],
+    "accent": "sage"
+  },
+  {
+    "slug": "llama-2",
+    "name": "Llama 2 dan Model Terbuka",
+    "year": 2023,
+    "focus": "Model terbuka, komunitas, dan persaingan ekosistem AI",
+    "tags": ["Kecerdasan Buatan", "Model Terbuka", "Komunitas"],
+    "accent": "clay"
+  },
+  {
+    "slug": "uu-ai-eropa",
+    "name": "Kesepakatan Undang-Undang AI Uni Eropa",
+    "year": 2023,
+    "focus": "Regulasi berbasis risiko dan arah tata kelola AI",
+    "tags": ["Kecerdasan Buatan", "Regulasi", "Kebijakan"],
+    "accent": "sage"
+  },
+  {
+    "slug": "sora-dan-video-generatif",
+    "name": "Sora dan Video Generatif",
+    "year": 2024,
+    "focus": "Teks menjadi video dan pertanyaan tentang realitas visual",
+    "tags": ["Kecerdasan Buatan", "AI Generatif", "Video"],
+    "accent": "clay"
+  },
+  {
+    "slug": "model-penalaran",
+    "name": "Model Penalaran",
+    "year": 2024,
+    "focus": "Berpikir bertahap, verifikasi, dan batas model bahasa",
+    "tags": ["Kecerdasan Buatan", "Model Bahasa", "Penalaran"],
+    "accent": "sage"
+  },
+  {
+    "slug": "agen-ai-dan-mcp",
+    "name": "Agen AI dan Protokol MCP",
+    "year": 2025,
+    "focus": "AI yang memakai alat, menjalankan tugas, dan berkolaborasi dengan perangkat",
+    "tags": ["Kecerdasan Buatan", "Agen AI", "Otomasi"],
+    "accent": "clay"
+  },
+  {
+    "slug": "ai-di-alur-kerja",
+    "name": "AI di Alur Kerja Sehari-hari",
+    "year": 2026,
+    "focus": "Dari chatbot ke rekan kerja: kebiasaan baru dan tanggung jawabnya",
+    "tags": ["Kecerdasan Buatan", "Agen AI", "Produktivitas"],
+    "accent": "sage"
+  }
+]
