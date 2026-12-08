@@ -735,8 +735,16 @@ async function main() {
   console.log(`Judul: ${article.title}`);
   console.log(`Panjang: ${countWords(article.body)} kata`);
 
+  const remaining = topics.length - existingSlugs.size - 1;
+  if (remaining <= 5) {
+    annotate(
+      'warning',
+      `Tinggal ${remaining} tonggak. Tambahkan tonggak baru di akhir scripts/ai-timeline.json agar pipeline tidak kehabisan topik.`,
+    );
+  }
+
   await appendSummary(
-    `## Auto-post AI\n\n- Tonggak: **${topic.name}** (${topic.year})\n- Judul: ${article.title}\n- File: \`${relativePath}\`\n- Kata: ${countWords(article.body)}\n- Sisa tonggak: ${topics.length - existingSlugs.size - 1}\n`,
+    `## Auto-post AI\n\n- Tonggak: **${topic.name}** (${topic.year})\n- Judul: ${article.title}\n- File: \`${relativePath}\`\n- Kata: ${countWords(article.body)}\n- Sisa tonggak: ${remaining}\n`,
   );
 }
 
@@ -950,14 +958,33 @@ async function runSelfTest() {
   });
 
   const timeline = await loadTimeline();
-  check('timeline berisi minimal 30 tonggak unik', () => {
+  check('timeline berisi minimal 50 tonggak unik', () => {
     assert(
-      timeline.length >= 30,
-      `jumlah tonggak ${timeline.length}, minimal 30`,
+      timeline.length >= 50,
+      `jumlah tonggak ${timeline.length}, minimal 50`,
     );
     assert(
       new Set(timeline.map((item) => item.slug)).size === timeline.length,
       'slug duplikat',
+    );
+    assert(
+      new Set(
+        timeline.map((item) =>
+          normalizeTitle(item.name),
+        ),
+      ).size === timeline.length,
+      'nama topik duplikat',
+    );
+  });
+  check('timeline mencakup awal hingga terkini', () => {
+    assert(
+      timeline[0].year <= 1950,
+      `tonggak paling awal ${timeline[0].year}, seharusnya 1950 atau lebih awal`,
+    );
+    const latest = timeline[timeline.length - 1].year;
+    assert(
+      latest >= new Date().getFullYear() - 2,
+      `tonggak terakhir ${latest}, terlalu jauh dari tahun berjalan`,
     );
   });
   check('timeline tersusun kronologis', () => {

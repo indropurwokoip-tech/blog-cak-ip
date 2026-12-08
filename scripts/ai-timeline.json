@@ -8,12 +8,20 @@
     "accent": "clay"
   },
   {
+    "slug": "sibernetika-wiener",
+    "name": "Sibernetika Norbert Wiener",
+    "year": 1948,
+    "focus": "Umpan balik, kontrol, dan gagasan mesin yang menyesuaikan diri sebagai jembatan antara biologi dan teknologi",
+    "tags": ["Kecerdasan Buatan", "Sejarah AI", "Sibernetika"],
+    "accent": "sage"
+  },
+  {
     "slug": "uji-turing",
     "name": "Ujian Turing",
     "year": 1950,
     "focus": "Pertanyaan apakah mesin bisa berpikir dan cara mengukurnya lewat percakapan",
     "tags": ["Kecerdasan Buatan", "Filsafat", "Sejarah AI"],
-    "accent": "sage"
+    "accent": "clay"
   },
   {
     "slug": "snarc-dan-mesin-belajar",
@@ -21,6 +29,14 @@
     "year": 1951,
     "focus": "Eksperimen jaringan saraf yang belajar meniru labirin dari pengalaman",
     "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "logic-theorist",
+    "name": "Logic Theorist",
+    "year": 1955,
+    "focus": "Program pembuktian teorema yang membuka jalan bagi penalaran simbolik",
+    "tags": ["Kecerdasan Buatan", "Sejarah AI", "Penalaran"],
     "accent": "clay"
   },
   {
@@ -64,12 +80,20 @@
     "accent": "sage"
   },
   {
+    "slug": "buku-perceptrons",
+    "name": "Buku Perceptrons Minsky dan Papert",
+    "year": 1969,
+    "focus": "Kritik atas batas jaringan saraf satu lapis yang memicu keraguan dan musim dingin AI pertama",
+    "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
     "slug": "shrdlu",
     "name": "SHRDLU dan Dunia Balok",
     "year": 1970,
     "focus": "Mesin yang memahami bahasa lewat dunia kecil yang bisa dimanipulasi",
     "tags": ["Kecerdasan Buatan", "Bahasa Alami", "Sejarah AI"],
-    "accent": "clay"
+    "accent": "sage"
   },
   {
     "slug": "prolog",
@@ -77,7 +101,7 @@
     "year": 1972,
     "focus": "Logika sebagai bahasa program dan impian penalaran simbolik",
     "tags": ["Kecerdasan Buatan", "Pemrograman", "Logika"],
-    "accent": "sage"
+    "accent": "clay"
   },
   {
     "slug": "laporan-lighthill",
@@ -85,7 +109,7 @@
     "year": 1973,
     "focus": "Kritik yang memangkas dana riset dan pelajaran soal janji berlebihan",
     "tags": ["Kecerdasan Buatan", "Sejarah AI", "Riset"],
-    "accent": "clay"
+    "accent": "sage"
   },
   {
     "slug": "mycin",
@@ -93,7 +117,7 @@
     "year": 1976,
     "focus": "Penalaran berbasis aturan untuk mendiagnosis infeksi dan batas kepercayaannya",
     "tags": ["Kecerdasan Buatan", "Sistem Pakar", "Kesehatan"],
-    "accent": "sage"
+    "accent": "clay"
   },
   {
     "slug": "xcon-dan-ledakan-sistem-pakar",
@@ -101,7 +125,7 @@
     "year": 1980,
     "focus": "Sistem pakar yang dipakai industri dan gelombang komersialisasi AI",
     "tags": ["Kecerdasan Buatan", "Sistem Pakar", "Industri"],
-    "accent": "clay"
+    "accent": "sage"
   },
   {
     "slug": "jaringan-hopfield",
@@ -109,7 +133,7 @@
     "year": 1982,
     "focus": "Memori asosiatif dan kebangkitan kembali jaringan saraf",
     "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Sejarah AI"],
-    "accent": "sage"
+    "accent": "clay"
   },
   {
     "slug": "backpropagation",
@@ -117,7 +141,7 @@
     "year": 1986,
     "focus": "Algoritma yang membuat jaringan saraf berlapis bisa dilatih",
     "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Machine Learning"],
-    "accent": "clay"
+    "accent": "sage"
   },
   {
     "slug": "musim-dingin-ai-kedua",
@@ -125,7 +149,7 @@
     "year": 1987,
     "focus": "Runtuhnya pasar mesin AI dan pelajaran soal ekspektasi yang terlalu tinggi",
     "tags": ["Kecerdasan Buatan", "Sejarah AI", "Bisnis"],
-    "accent": "sage"
+    "accent": "clay"
   },
   {
     "slug": "lenet",
@@ -133,7 +157,23 @@
     "year": 1989,
     "focus": "Jaringan konvolusi awal untuk membaca angka tulisan tangan",
     "tags": ["Kecerdasan Buatan", "Visi Komputer", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "td-gammon",
+    "name": "TD-Gammon dan Belajar dari Permainan",
+    "year": 1992,
+    "focus": "Reinforcement learning yang belajar backgammon dari pengalaman bermainnya sendiri",
+    "tags": ["Kecerdasan Buatan", "Reinforcement Learning", "Permainan"],
     "accent": "clay"
+  },
+  {
+    "slug": "support-vector-machine",
+    "name": "Support Vector Machine",
+    "year": 1995,
+    "focus": "Margin maksimum dan kernel yang membuat klasifikasi mesin makin kuat",
+    "tags": ["Kecerdasan Buatan", "Machine Learning", "Matematika"],
+    "accent": "sage"
   },
   {
     "slug": "lstm",
@@ -141,7 +181,7 @@
     "year": 1997,
     "focus": "Memori jangka panjang untuk data berurutan dan fondasinya bagi model modern",
     "tags": ["Kecerdasan Buatan", "Jaringan Saraf", "Bahasa"],
-    "accent": "sage"
+    "accent": "clay"
   },
   {
     "slug": "deep-blue",
@@ -149,6 +189,14 @@
     "year": 1997,
     "focus": "Catur, pencarian komputasi, dan batas antara perhitungan dan intuisi",
     "tags": ["Kecerdasan Buatan", "Catur", "Sejarah AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "darpa-grand-challenge",
+    "name": "DARPA Grand Challenge dan Mobil Otonom",
+    "year": 2005,
+    "focus": "Kendaraan tanpa pengemudi menempuh gurun dan membuka era otonomi",
+    "tags": ["Kecerdasan Buatan", "Mobil Otonom", "Robotika"],
     "accent": "clay"
   },
   {
@@ -168,11 +216,27 @@
     "accent": "clay"
   },
   {
+    "slug": "mobil-otonom-google",
+    "name": "Mobil Otonom Google di Jalan Raya",
+    "year": 2010,
+    "focus": "Uji coba kendaraan otonom di jalan umum dan pergeseran riset ke dunia nyata",
+    "tags": ["Kecerdasan Buatan", "Mobil Otonom", "Riset"],
+    "accent": "sage"
+  },
+  {
     "slug": "watson-jeopardy",
     "name": "Watson di Jeopardy!",
     "year": 2011,
     "focus": "Pemrosesan bahasa alami dan penalaran cepat di panggung kuis",
     "tags": ["Kecerdasan Buatan", "Bahasa Alami", "Sejarah AI"],
+    "accent": "clay"
+  },
+  {
+    "slug": "siri",
+    "name": "Siri dan Asisten Suara di Saku",
+    "year": 2011,
+    "focus": "Bahasa alami masuk ke telepon dan mengubah cara orang berbicara dengan mesin",
+    "tags": ["Kecerdasan Buatan", "Asisten Suara", "Bahasa Alami"],
     "accent": "sage"
   },
   {
@@ -184,11 +248,27 @@
     "accent": "clay"
   },
   {
+    "slug": "word2vec",
+    "name": "Word2Vec dan Makna sebagai Vektor",
+    "year": 2013,
+    "focus": "Kata direpresentasikan sebagai angka yang menangkap kemiripan makna",
+    "tags": ["Kecerdasan Buatan", "Bahasa Alami", "Representasi"],
+    "accent": "sage"
+  },
+  {
     "slug": "gan",
     "name": "Generative Adversarial Networks",
     "year": 2014,
     "focus": "Dua jaringan yang saling bersaing untuk menciptakan data baru",
     "tags": ["Kecerdasan Buatan", "AI Generatif", "Jaringan Saraf"],
+    "accent": "clay"
+  },
+  {
+    "slug": "mekanisme-atensi",
+    "name": "Mekanisme Atensi dalam Penerjemahan",
+    "year": 2014,
+    "focus": "Atensi yang membuat model memilih bagian masukan yang relevan, cikal bakal Transformer",
+    "tags": ["Kecerdasan Buatan", "Bahasa Alami", "Deep Learning"],
     "accent": "sage"
   },
   {
@@ -304,11 +384,11 @@
     "accent": "sage"
   },
   {
-    "slug": "sora-dan-video-generatif",
-    "name": "Sora dan Video Generatif",
+    "slug": "alphafold-3",
+    "name": "AlphaFold 3 dan Struktur Molekul",
     "year": 2024,
-    "focus": "Teks menjadi video dan pertanyaan tentang realitas visual",
-    "tags": ["Kecerdasan Buatan", "AI Generatif", "Video"],
+    "focus": "Prediksi struktur protein bersama molekul lain dan dampaknya bagi penemuan obat",
+    "tags": ["Kecerdasan Buatan", "Sains", "Protein"],
     "accent": "clay"
   },
   {
@@ -320,12 +400,52 @@
     "accent": "sage"
   },
   {
+    "slug": "sora-dan-video-generatif",
+    "name": "Sora dan Video Generatif",
+    "year": 2024,
+    "focus": "Teks menjadi video dan pertanyaan tentang realitas visual",
+    "tags": ["Kecerdasan Buatan", "AI Generatif", "Video"],
+    "accent": "clay"
+  },
+  {
     "slug": "agen-ai-dan-mcp",
     "name": "Agen AI dan Protokol MCP",
     "year": 2025,
     "focus": "AI yang memakai alat, menjalankan tugas, dan berkolaborasi dengan perangkat",
     "tags": ["Kecerdasan Buatan", "Agen AI", "Otomasi"],
+    "accent": "sage"
+  },
+  {
+    "slug": "deepseek-r1",
+    "name": "DeepSeek-R1 dan Model Penalaran Terbuka",
+    "year": 2025,
+    "focus": "Model penalaran terbuka yang menekan biaya dan mengguncang persaingan",
+    "tags": ["Kecerdasan Buatan", "Model Terbuka", "Penalaran"],
     "accent": "clay"
+  },
+  {
+    "slug": "agen-koding-ai",
+    "name": "Agen Koding AI",
+    "year": 2025,
+    "focus": "Asisten yang menulis, menjalankan, dan memperbaiki kode sendiri di alur kerja",
+    "tags": ["Kecerdasan Buatan", "Pemrograman", "Agen AI"],
+    "accent": "sage"
+  },
+  {
+    "slug": "kewajiban-ai-ue",
+    "name": "Kewajiban AI Uni Eropa Mulai Berlaku",
+    "year": 2025,
+    "focus": "Aturan untuk model serbaguna dan transparansi yang mulai diterapkan",
+    "tags": ["Kecerdasan Buatan", "Regulasi", "Kebijakan"],
+    "accent": "clay"
+  },
+  {
+    "slug": "ai-untuk-penemuan-ilmiah",
+    "name": "AI sebagai Mitra Penemuan Ilmiah",
+    "year": 2025,
+    "focus": "AI membantu menyusun hipotesis, material, dan eksperimen bersama ilmuwan",
+    "tags": ["Kecerdasan Buatan", "Sains", "Riset"],
+    "accent": "sage"
   },
   {
     "slug": "ai-di-alur-kerja",
@@ -333,6 +453,22 @@
     "year": 2026,
     "focus": "Dari chatbot ke rekan kerja: kebiasaan baru dan tanggung jawabnya",
     "tags": ["Kecerdasan Buatan", "Agen AI", "Produktivitas"],
+    "accent": "clay"
+  },
+  {
+    "slug": "ai-agen-di-perangkat",
+    "name": "Agen AI di Perangkat Sehari-hari",
+    "year": 2026,
+    "focus": "AI yang berjalan di ponsel dan komputer pribadi, lebih dekat dan lebih privat",
+    "tags": ["Kecerdasan Buatan", "Agen AI", "Perangkat"],
     "accent": "sage"
+  },
+  {
+    "slug": "keamanan-dan-tata-kelola-ai",
+    "name": "Keamanan dan Tata Kelola AI",
+    "year": 2026,
+    "focus": "Pengujian, transparansi, dan tanggung jawab saat AI makin masuk ke keputusan publik",
+    "tags": ["Kecerdasan Buatan", "Keamanan", "Kebijakan"],
+    "accent": "clay"
   }
 ]
