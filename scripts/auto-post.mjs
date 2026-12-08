@@ -4,7 +4,7 @@
  *
  * Memilih satu tokoh dari scripts/topics.json yang belum punya artikel,
  * meminta artikel ke Gemini API, memvalidasi hasilnya, lalu menulis
- * src/content/blog/biografi-<slug>.md beserta frontmatter yang sesuai
+ * src/content/blog/biografi/biografi-<slug>.md beserta frontmatter yang sesuai
  * schema content collection Astro.
  *
  * Variabel lingkungan:
@@ -25,7 +25,7 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, '..');
-const BLOG_DIR = path.join(ROOT, 'src', 'content', 'blog');
+const BLOG_DIR = path.join(ROOT, 'src', 'content', 'blog', 'biografi');
 const TOPICS_FILE = path.join(SCRIPT_DIR, 'topics.json');
 
 const AUTHOR = 'Cak IP';
@@ -645,6 +645,7 @@ async function main() {
     'src',
     'content',
     'blog',
+    'biografi',
     `biografi-${topic.slug}.md`,
   );
 

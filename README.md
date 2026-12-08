@@ -38,6 +38,9 @@ src/
 ├─ components/       # Header, footer, kartu artikel, ikon, profil, tombol tema
 ├─ content/
 │  └─ blog/          # Artikel Markdown
+│     ├─ ai/         # Artikel otomatis perkembangan AI
+│     ├─ biografi/   # Artikel otomatis biografi tokoh
+│     └─ umum/       # Artikel manual
 ├─ layouts/          # Layout utama
 ├─ pages/
 │  ├─ index.astro    # Beranda
@@ -155,7 +158,7 @@ Jika plugin webhook Anda memakai format lain (mis. JSON + base64, atau field ber
 
 Workflow `.github/workflows/auto-post.yml` menulis satu artikel biografi tokoh setiap hari (`0 0 * * *` = 07:00 WIB), lalu commit dan push ke `main`.
 
-- **Daftar tokoh:** `scripts/topics.json` berisi 50 tokoh. Artikel disimpan sebagai `src/content/blog/biografi-<slug>.md`.
+- **Daftar tokoh:** `scripts/topics.json` berisi 50 tokoh. Artikel disimpan sebagai `src/content/blog/biografi/biografi-<slug>.md`.
 - **Anti-duplikasi:** tokoh dilewati jika file artikelnya sudah ada. Setelah semua tokoh habis, workflow berhenti dengan warning — tambahkan entri baru di `topics.json` untuk melanjutkan.
 - **Provider:** Gemini (`gemini-3.5-flash`). Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
 - **Gaya:** "Cak IP" — orang pertama reflektif, 1.000–1.400 kata.
@@ -206,7 +209,7 @@ Workflow `.github/workflows/auto-ai-news.yml` menulis satu artikel tentang tongg
 
 > Workflow ini sengaja diberi nama `auto-ai-news.yml`, bukan `auto-post.yml`, karena nama terakhir sudah dipakai pipeline biografi harian. Keduanya berbagi grup concurrency `auto-post` agar tidak saling menimpa saat push.
 
-- **Daftar tonggak:** `scripts/ai-timeline.json` berisi 59 tonggak dari 1943 sampai 2026, disusun kronologis dari yang paling awal (Neuron McCulloch–Pitts) sampai yang terkini (agen AI di perangkat dan tata kelola AI). Artikel disimpan sebagai `src/content/blog/ai-<slug>.md`.
+- **Daftar tonggak:** `scripts/ai-timeline.json` berisi 59 tonggak dari 1943 sampai 2026, disusun kronologis dari yang paling awal (Neuron McCulloch–Pitts) sampai yang terkini (agen AI di perangkat dan tata kelola AI). Artikel disimpan sebagai `src/content/blog/ai/ai-<slug>.md`.
 - **Anti-duplikasi:** setiap run memilih tonggak **paling awal yang belum punya artikel**. Karena urutannya tetap dan pemilihan berbasis file `ai-*.md`, topik tidak berulang — slug dan nama topik juga diperiksa unik oleh `--self-test`. Saat sisa topik tinggal 5 atau kurang, workflow memberi peringatan; setelah semua habis, workflow berhenti dengan warning — tambahkan entri baru di akhir `ai-timeline.json` untuk melanjutkan.
 - **Provider:** Gemini (`gemini-3.5-flash`). Jika model utama sedang sibuk (HTTP 503/429), skrip otomatis beralih ke `gemini-3.5-flash-lite`. Output diminta dalam JSON dan divalidasi sebelum ditulis; frontmatter dibuat oleh skrip, bukan oleh AI.
 - **Gaya:** "Cak IP" — orang pertama reflektif, menjelaskan konteks, dampak, dan pelajaran tiap tonggak dalam 1.100–1.400 kata.
@@ -240,7 +243,7 @@ Halaman `/dashboard` menampilkan ringkasan pembaca: total tayangan, jumlah artik
 
 ## Menambah artikel
 
-Buat file baru di `src/content/blog/`, misalnya `catatan-baru.md`:
+Buat file baru di `src/content/blog/umum/`, misalnya `catatan-baru.md`:
 
 ```md
 ---
@@ -255,7 +258,7 @@ accent: "clay"
 Isi artikel...
 ```
 
-Nama file menjadi URL artikel: `/blog/catatan-baru/`.
+Nama file menjadi URL artikel: `/blog/catatan-baru/`. Subfolder hanya untuk pengelompokan, jadi nama folder tidak ikut masuk ke URL.
 
 Nilai `accent` yang tersedia: `clay` dan `sage`. Untuk menyembunyikan artikel dari daftar dan build, tambahkan `draft: true`.
 

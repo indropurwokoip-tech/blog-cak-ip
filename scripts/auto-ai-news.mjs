@@ -5,7 +5,7 @@
  * Memilih satu tonggak dari scripts/ai-timeline.json secara kronologis
  * (dari yang paling awal), melewati tonggak yang sudah punya artikel,
  * meminta artikel ke Gemini API, memvalidasi hasilnya, lalu menulis
- * src/content/blog/ai-<slug>.md beserta frontmatter yang sesuai schema
+ * src/content/blog/ai/ai-<slug>.md beserta frontmatter yang sesuai schema
  * content collection Astro.
  *
  * Karena pemilihan selalu berurutan dan berbasis file yang sudah ada,
@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(SCRIPT_DIR, '..');
-const DEFAULT_BLOG_DIR = path.join(ROOT, 'src', 'content', 'blog');
+const DEFAULT_BLOG_DIR = path.join(ROOT, 'src', 'content', 'blog', 'ai');
 const BLOG_DIR = process.env.BLOG_OUTPUT_DIR
   ? path.resolve(ROOT, process.env.BLOG_OUTPUT_DIR)
   : DEFAULT_BLOG_DIR;
@@ -700,6 +700,7 @@ async function main() {
     'src',
     'content',
     'blog',
+    'ai',
     `${FILE_PREFIX}${topic.slug}.md`,
   );
 
