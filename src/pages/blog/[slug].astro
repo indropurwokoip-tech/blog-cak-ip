@@ -14,7 +14,13 @@ import {
 import { withBase } from '../../utils/url';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  // Draft tetap bisa dipratinjau lewat URL langsung saat dev,
+  // tetapi tidak pernah ikut build produksi.
+  const includeDrafts = import.meta.env.DEV;
+  const posts = await getCollection(
+    'blog',
+    ({ data }) => includeDrafts || !data.draft,
+  );
 
   return posts.map((post) => ({
     params: { slug: post.id },

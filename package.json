@@ -12,6 +12,7 @@
     "preview": "astro preview",
     "auto-post": "node scripts/auto-post.mjs",
     "auto-ai-news": "node scripts/auto-ai-news.mjs",
+    "new-post": "node scripts/new-post.mjs",
     "astro": "astro"
   },
   "dependencies": {

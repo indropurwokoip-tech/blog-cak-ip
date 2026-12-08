@@ -29,6 +29,7 @@ Perintah lain:
 | `npm run dev` | Menjalankan server pengembangan |
 | `npm run build` | Membuat situs statis ke folder `dist/` |
 | `npm run preview` | Melihat hasil build secara lokal |
+| `npm run new-post` | Membuat kerangka artikel manual baru |
 | `npm run astro ...` | Menjalankan perintah CLI Astro |
 
 ## Struktur proyek
@@ -288,6 +289,29 @@ PUBLIC_UMAMI_WEBSITE_ID=website_id_anda
 
 ## Menambah artikel
 
+### Cara cepat dengan `npm run new-post`
+
+```powershell
+npm run new-post -- "Judul Artikel Baru"
+```
+
+Perintah ini membuat file `src/content/blog/umum/<slug>.md` lengkap dengan frontmatter dan kerangka isi. Tanpa argumen, perintah akan menanyakan judul secara interaktif.
+
+```powershell
+npm run new-post -- "Belajar Astro" --slug belajar-astro --tags "Astro,Web Development" --accent sage --publish
+```
+
+| Opsi | Fungsi |
+| --- | --- |
+| `--slug <slug>` | Menentukan slug/URL manual |
+| `--tags "a,b,c"` | Mengisi tag (default: `Catatan, Refleksi, Kehidupan`) |
+| `--accent clay\|sage` | Warna aksen (default: `clay`) |
+| `--publish` | Membuat artikel dengan `draft: false` |
+
+Secara default artikel dibuat sebagai **draft** (`draft: true`), jadi tidak ikut build produksi. Draft tetap bisa dipratinjau lewat URL langsung saat `npm run dev`, mis. `http://localhost:4321/blog/<slug>/`. Setelah selesai, ubah menjadi `draft: false` atau buat ulang dengan `--publish`.
+
+### Membuat manual
+
 Buat file baru di `src/content/blog/umum/`, misalnya `catatan-baru.md`:
 
 ```md
@@ -305,7 +329,7 @@ Isi artikel...
 
 Nama file menjadi URL artikel: `/blog/catatan-baru/`. Subfolder hanya untuk pengelompokan, jadi nama folder tidak ikut masuk ke URL.
 
-Nilai `accent` yang tersedia: `clay` dan `sage`. Untuk menyembunyikan artikel dari daftar dan build, tambahkan `draft: true`.
+Nilai `accent` yang tersedia: `clay` dan `sage`. Untuk menyembunyikan artikel dari daftar dan build produksi, tambahkan `draft: true`. Draft tetap bisa dibuka lewat URL langsung saat dev server berjalan.
 
 ## Kustomisasi
 
