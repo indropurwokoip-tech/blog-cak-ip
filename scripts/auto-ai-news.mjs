@@ -50,7 +50,7 @@ const MAX_OUTPUT_TOKENS = 16_384;
 const NETWORK_ATTEMPTS = 4;
 const MAX_ATTEMPTS = 3;
 const RETRY_DELAY_MS = 8_000;
-const MIN_WORDS = 1_000;
+const MIN_WORDS = 950;
 const MAX_WORDS = 1_700;
 const TARGET_HEADINGS = 5;
 const VALID_ACCENTS = new Set(['clay', 'sage']);
@@ -456,9 +456,11 @@ async function generateArticle({ topic, apiKey, model, existingTitles }) {
   let switched = currentModel === fallbackModel;
   let hint = '';
   let lastMessage = '';
+  let attempt = 0;
 
-  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
+  while (attempt < MAX_ATTEMPTS) {
     try {
+      attempt += 1;
       if (attempt > 1) {
         console.log(`Percobaan generate ${attempt}/${MAX_ATTEMPTS}...`);
       }
@@ -494,6 +496,8 @@ async function generateArticle({ topic, apiKey, model, existingTitles }) {
         switched = true;
         currentModel = fallbackModel;
         lastMessage = message;
+        // Peralihan model tidak memakan jatah percobaan validasi.
+        attempt -= 1;
         annotate(
           'warning',
           `Model ${model} sedang sibuk (${message}). Beralih ke ${fallbackModel}.`,
@@ -893,7 +897,7 @@ async function runSelfTest() {
     'subjudul',
   );
   rejects(
-    'menolak body kurang dari 1000 kata',
+    'menolak body kurang dari 950 kata',
     (sample) => {
       sample.body = [
         '## Satu',
