@@ -12,12 +12,14 @@ interface Props {
   title?: string;
   description?: string;
   type?: 'website' | 'article';
+  noindex?: boolean;
 }
 
 const {
   title = SITE.title,
   description = SITE.description,
   type = 'website',
+  noindex = false,
 } = Astro.props;
 
 const pageTitle = title === SITE.title ? title : `${title} — ${SITE.title}`;
@@ -44,6 +46,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="author" content={SITE.author} />
     <meta id="theme-color" name="theme-color" content="#faf6ee" />
     <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />

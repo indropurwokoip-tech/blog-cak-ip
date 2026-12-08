@@ -35,7 +35,7 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
 ---
 
 <BaseLayout title={title} description={description} type="article">
-  <article>
+  <article data-article-slug={post.id}>
     <header class="mx-auto max-w-3xl px-5 pt-12 sm:px-8 sm:pt-16">
       <a
         href={withBase('/blog')}
@@ -214,4 +214,13 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
       </div>
     </footer>
   </article>
+
+  <script>
+    import { incrementView } from '../../utils/views';
+
+    const article = document.querySelector('[data-article-slug]');
+    const slug = article?.getAttribute('data-article-slug');
+
+    if (slug) incrementView(slug);
+  </script>
 </BaseLayout>

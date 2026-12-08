@@ -227,6 +227,17 @@ Di GitHub: **Actions → Auto-post AI news → Run workflow**. Isian `topic`, `d
 
 > Sama seperti artikel biografi, artikel AI dihasilkan tanpa grounding ke sumber eksternal. Tinjau secara berkala; setiap artikel diakhiri catatan editor.
 
+## Dashboard tayangan
+
+Halaman `/dashboard` menampilkan ringkasan pembaca: total tayangan, jumlah artikel terbit, artikel paling populer, dan tabel tayangan per artikel. Halaman ini memakai `noindex` dan sengaja tidak dimasukkan ke navigasi utama.
+
+- **Pelacak:** setiap halaman artikel menjalankan `src/utils/views.ts` untuk menambah satu tayangan pada slug artikel di `localStorage` (kunci `cakip-blog-views-v1`).
+- **Data lokal:** angka hanya berlaku di browser/perangkat yang sama, bukan analitik server. Mode privat atau perangkat lain akan menunjukkan angka berbeda.
+- **Reset:** tombol **Reset data** di dashboard menghapus seluruh data tayangan di browser tersebut setelah konfirmasi.
+- **Pengujian:** buka beberapa artikel, lalu buka `/dashboard`; tabel otomatis diurutkan dari tayangan terbanyak.
+
+> Dashboard ini untuk pemantauan lokal. Untuk analitik nyata lintas perangkat, gunakan layanan analitik terpisah.
+
 ## Menambah artikel
 
 Buat file baru di `src/content/blog/`, misalnya `catatan-baru.md`:
