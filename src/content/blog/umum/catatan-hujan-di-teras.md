@@ -4,7 +4,7 @@ description: "Renungan santai tentang hujan di teras, jeda yang jarang kita beri
 pubDate: 2026-12-09
 author: "Cak IP"
 tags: ["Refleksi", "Keseharian", "Kehidupan"]
-accent: "clay"
+accent: "sage"
 draft: false
 ---
 
