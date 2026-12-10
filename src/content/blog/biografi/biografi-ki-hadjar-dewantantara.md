@@ -4,7 +4,7 @@ description: "Catatan reflektif Cak IP tentang warisan pemikiran Ki Hadjar Dewan
 pubDate: 2026-12-10
 author: "Cak IP"
 tags: ["biografi","cak ip","ki hadjar dewantara","taman siswa","pendidikan"]
-accent: "sage"
+accent: "clay"
 ---
 
 Beberapa hari yang lalu, saya duduk di teras samping rumah sambil menikmati secangkir kopi hangat di penghujung sore. Dari kejauhan, saya memperhatikan seorang anak tetangga yang tampak begitu kelelahan sepulang sekolah, membawa tas punggung yang teramat berat hingga membungkukkan badannya. Wajahnya muram, terburu-buru masuk ke rumah hanya untuk bersiap menghadiri les tambahan berikutnya demi mengejar angka-angka di lembar raport. Pemandangan sederhana namun menyayat hati itu membuat saya merenung cukup lama tentang apa sebenarnya hakikat dari proses belajar yang sedang kita jalani hari ini. Apakah pendidikan telah berubah menjadi pabrik pencetak nilai belaka, ataukah kita telah melupakan jiwa utama dari persekolahan itu sendiri?
