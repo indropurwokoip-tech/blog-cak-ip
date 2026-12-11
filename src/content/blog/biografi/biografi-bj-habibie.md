@@ -4,7 +4,7 @@ description: "Refleksi perjalanan B.J. Habibie dari teknokrat kedirgantaraan hin
 pubDate: 2026-12-11
 author: "Cak IP"
 tags: ["biografi","bj habibie","teknologi","demokrasi"]
-accent: "clay"
+accent: "sage"
 ---
 
 Sore itu saya sedang duduk di sudut kedai kopi langganan, memperhatikan anak-anak muda yang sibuk berdiskusi tentang laptop dan gawai canggih mereka. Di tengah hiruk-pikuk obrolan tentang masa depan digital, pikiran saya melayang ke beberapa dekade lalu, saat bangsa ini pernah memimpikan hal yang tampak mustahil bagi negara berkembang: membuat pesawat terbang sendiri. Impian besar itu lahir dari seorang pria bertubuh kecil dengan kacamata tebal dan semangat tak pernah habis. Setiap kali mengingat sosok itu, ada rasa hangat sekaligus kagum yang menyeruak di dalam dada saya, menyadarkan bahwa bangsa ini pernah memiliki raksasa intelektual yang berjalan dengan kerendahan hati.
