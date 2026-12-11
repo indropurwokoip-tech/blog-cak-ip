@@ -12,13 +12,13 @@ export function accentForArticleNumber(articleNumber: number): Accent {
 }
 
 /**
- * Memberi accent otomatis untuk artikel yang punya `autoAccent: true`.
- *
- * Nomor artikel dihitung global dari urutan publikasi (naik): artikel paling
- * lama = nomor 1, lalu 2, dan seterusnya. Artikel tanpa `autoAccent` tetap
- * memakai nilai `accent` dari frontmatter, sehingga artikel lama tidak berubah.
+ * Peta nomor arsip global: artikel paling lama = nomor 1, lalu 2, dan
+ * seterusnya mengikuti `pubDate` (naik). Nomor ini dipakai untuk pewarnaan
+ * otomatis sekaligus untuk angka pada kartu artikel.
  */
-export function assignAccents(posts: CollectionEntry<'blog'>[]): BlogPost[] {
+export function articleNumberMap(
+  posts: CollectionEntry<'blog'>[],
+): Map<string, number> {
   const published = posts
     .filter((post) => !post.data.draft)
     .sort(
@@ -31,6 +31,19 @@ export function assignAccents(posts: CollectionEntry<'blog'>[]): BlogPost[] {
   published.forEach((post, index) => {
     numberById.set(post.id, index + 1);
   });
+
+  return numberById;
+}
+
+/**
+ * Memberi accent otomatis untuk artikel yang punya `autoAccent: true`.
+ *
+ * Nomor artikel dihitung global dari urutan publikasi (naik): artikel paling
+ * lama = nomor 1, lalu 2, dan seterusnya. Artikel tanpa `autoAccent` tetap
+ * memakai nilai `accent` dari frontmatter, sehingga artikel lama tidak berubah.
+ */
+export function assignAccents(posts: CollectionEntry<'blog'>[]): BlogPost[] {
+  const numberById = articleNumberMap(posts);
 
   return posts.map((post) => {
     const articleNumber = numberById.get(post.id);

@@ -6,16 +6,18 @@ import { withBase } from '../utils/url';
 
 interface Props {
   post: CollectionEntry<'blog'>;
+  /** Nomor arsip global (artikel paling lama = 1). */
+  number?: number;
   index?: number;
   headingLevel?: 2 | 3;
 }
 
-const { post, index = 0, headingLevel = 3 } = Astro.props;
+const { post, number: archiveNumber, index = 0, headingLevel = 3 } = Astro.props;
 const Heading = `h${headingLevel}`;
 const { title, description, pubDate, tags, accent } = post.data;
 const styles = accentStyles[accent as Accent] ?? accentStyles.clay;
 const minutes = readingTime(post.body);
-const number = String(index + 1).padStart(2, '0');
+const number = String(archiveNumber ?? index + 1).padStart(2, '0');
 const href = withBase(`/blog/${post.id}/`);
 ---
 

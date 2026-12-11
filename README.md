@@ -338,6 +338,7 @@ Artikel baru **tidak perlu diwarnai manual**. Semua artikel yang punya `autoAcce
 
 - Nomor dihitung **global** dari seluruh artikel terbit, diurutkan dari `pubDate` paling lama. Artikel pertama = nomor 1.
 - **Nomor ganjil → `clay`, nomor genap → `sage`.**
+- Nomor yang sama juga tampil di pojok kartu artikel pada beranda dan arsip, jadi artikel paling lama bernomor `01` dan yang terbaru bernomor terbesar.
 - Artikel tanpa `autoAccent` tetap memakai nilai `accent` di frontmatter, sehingga artikel lama tidak berubah.
 
 `npm run new-post` dan kedua pipeline otomatis (biografi & AI) sudah menambahkan `autoAccent: true`, jadi pewarnaan berjalan sendiri. Untuk mengunci warna tertentu pada satu artikel, set `autoAccent: false` lalu isi `accent` sesuai keinginan.

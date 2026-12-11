@@ -10,7 +10,7 @@ import {
   readingTime,
   type Accent,
 } from '../../utils/format';
-import { assignAccents, getPublishedPosts } from '../../utils/posts';
+import { articleNumberMap, assignAccents, getPublishedPosts } from '../../utils/posts';
 import { withBase } from '../../utils/url';
 
 export async function getStaticPaths() {
@@ -32,6 +32,7 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 
 const allPosts = await getPublishedPosts();
+const numbers = articleNumberMap(allPosts);
 const related = allPosts.filter((entry) => entry.id !== post.id).slice(0, 2);
 
 const { title, description, pubDate, tags, accent } = post.data;
@@ -201,8 +202,8 @@ const toc = headings.filter((heading) => heading.depth === 2 || heading.depth ==
             </div>
 
             <div class="mt-6 grid gap-6 sm:grid-cols-2">
-              {related.map((entry, index) => (
-                <ArticleCard post={entry} index={index} />
+              {related.map((entry) => (
+                <ArticleCard post={entry} number={numbers.get(entry.id)} />
               ))}
             </div>
           </section>
