@@ -305,7 +305,7 @@ npm run new-post -- "Belajar Astro" --slug belajar-astro --tags "Astro,Web Devel
 | --- | --- |
 | `--slug <slug>` | Menentukan slug/URL manual |
 | `--tags "a,b,c"` | Mengisi tag (default: `Catatan, Refleksi, Kehidupan`) |
-| `--accent clay\|sage` | Warna aksen (default: `clay`) |
+| `--accent clay\|sage` | Nilai cadangan bila `autoAccent` dimatikan |
 | `--publish` | Membuat artikel dengan `draft: false` |
 
 Secara default artikel dibuat sebagai **draft** (`draft: true`), jadi tidak ikut build produksi. Draft tetap bisa dipratinjau lewat URL langsung saat `npm run dev`, mis. `http://localhost:4321/blog/<slug>/`. Setelah selesai, ubah menjadi `draft: false` atau buat ulang dengan `--publish`.
@@ -322,6 +322,7 @@ pubDate: 2026-12-10
 author: "Cak IP"
 tags: ["Catatan", "Refleksi"]
 accent: "clay"
+autoAccent: true
 ---
 
 Isi artikel...
@@ -330,6 +331,18 @@ Isi artikel...
 Nama file menjadi URL artikel: `/blog/catatan-baru/`. Subfolder hanya untuk pengelompokan, jadi nama folder tidak ikut masuk ke URL.
 
 Nilai `accent` yang tersedia: `clay` dan `sage`. Untuk menyembunyikan artikel dari daftar dan build produksi, tambahkan `draft: true`. Draft tetap bisa dibuka lewat URL langsung saat dev server berjalan.
+
+### Warna artikel otomatis
+
+Artikel baru **tidak perlu diwarnai manual**. Semua artikel yang punya `autoAccent: true` diberi warna saat build berdasarkan nomor publikasinya:
+
+- Nomor dihitung **global** dari seluruh artikel terbit, diurutkan dari `pubDate` paling lama. Artikel pertama = nomor 1.
+- **Nomor ganjil → `clay`, nomor genap → `sage`.**
+- Artikel tanpa `autoAccent` tetap memakai nilai `accent` di frontmatter, sehingga artikel lama tidak berubah.
+
+`npm run new-post` dan kedua pipeline otomatis (biografi & AI) sudah menambahkan `autoAccent: true`, jadi pewarnaan berjalan sendiri. Untuk mengunci warna tertentu pada satu artikel, set `autoAccent: false` lalu isi `accent` sesuai keinginan.
+
+> Karena penomoran mengikuti urutan publikasi, menambahkan artikel dengan `pubDate` mundur dapat menggeser nomor artikel baru. Artikel lama yang tidak memakai `autoAccent` tidak terpengaruh.
 
 ## Kustomisasi
 

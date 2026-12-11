@@ -182,6 +182,7 @@ function buildContent({ title, tags, accent, publish }) {
     `author: ${yamlString(AUTHOR)}`,
     `tags: [${tags.map(yamlString).join(', ')}]`,
     `accent: ${yamlString(accent)}`,
+    'autoAccent: true',
     `draft: ${publish ? 'false' : 'true'}`,
     '---',
     '',

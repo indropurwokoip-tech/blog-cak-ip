@@ -1,16 +1,13 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProfileCard from '../components/ProfileCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, SOCIALS } from '../consts';
-import { sortByDate } from '../utils/format';
+import { getPublishedPosts } from '../utils/posts';
 import { withBase } from '../utils/url';
 
-const posts = sortByDate(
-  await getCollection('blog', ({ data }) => !data.draft),
-);
+const posts = await getPublishedPosts();
 ---
 
 <BaseLayout>

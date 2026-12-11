@@ -20,6 +20,12 @@ const blog = defineCollection({
     author: z.string().default('Cak IP'),
     tags: z.array(z.string()).default([]),
     accent: z.enum(['clay', 'sage']).default('clay'),
+    /**
+     * Bila true, warna artikel dihitung otomatis dari nomor publikasinya:
+     * ganjil = clay, genap = sage. Nilai `accent` di atas menjadi cadangan
+     * dan diabaikan saat build.
+     */
+    autoAccent: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
 });

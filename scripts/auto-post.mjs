@@ -129,6 +129,8 @@ function buildFrontmatter({ title, description, pubDate, tags, accent }) {
     `author: ${JSON.stringify(AUTHOR)}`,
     `tags: ${JSON.stringify(tags)}`,
     `accent: ${JSON.stringify(accent)}`,
+    // Warna dihitung ulang saat build: nomor ganjil = clay, genap = sage.
+    'autoAccent: true',
     '---',
   ].join('\n');
 }
