@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guess the Number — Solo &amp; 2 Players</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.75rem 2rem 2rem;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .card.shake {
+      animation: shake 0.3s ease;
+    }
+
+    .card.pop {
+      animation: pop 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0f172a;
+      text-align: left;
+    }
+
+    .mute-btn {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #475569;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .mute-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      padding: 0.3rem;
+      background: #f1f5f9;
+      border-radius: 10px;
+      margin-bottom: 0.9rem;
+    }
+
+    .mode-btn {
+      padding: 0.45rem 0.6rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #475569;
+      background: transparent;
+      border: none;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .subtitle {
+      margin: 0 0 0.9rem;
+      color: #475569;
+      font-size: 0.96rem;
+      line-height: 1.45;
+    }
+
+    .difficulty-row {
+      display: flex;
+      gap: 0.45rem;
+      justify-content: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .diff-btn {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diff-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .diff-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .stats {
+      display: inline-block;
+      padding: 0.35rem 0.8rem;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .stats.low-lives {
+      background: #fef2f2;
+      border-color: #fecaca;
+      color: #b91c1c;
+    }
+
+    .stats.best {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    input[type="number"],
+    input[type="password"] {
+      width: 136px;
+      padding: 0.75rem 0.875rem;
+      font-size: 1.125rem;
+      text-align: center;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+    }
+
+    input:disabled {
+      background: #f8fafc;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      padding: 0.75rem 1.25rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #ffffff;
+      background: #2563eb;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .primary-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .primary-btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .lock-btn {
+      background: #7c3aed;
+    }
+
+    .lock-btn:hover:not(:disabled) {
+      background: #6d28d9;
+    }
+
+    .play-again {
+      margin-top: 1.25rem;
+      background: #16a34a;
+      width: 100%;
+    }
+
+    .play-again:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .message {
+      margin: 1.25rem 0 0;
+      min-height: 1.5rem;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: #334155;
+      line-height: 1.4;
+    }
+
+    .message.win {
+      color: #15803d;
+    }
+
+    .message.hint {
+      color: #b45309;
+    }
+
+    .message.error {
+      color: #dc2626;
+    }
+
+    .history-wrap {
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid #e2e8f0;
+      text-align: left;
+    }
+
+    .history-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin: 0 0 0.5rem;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.6rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .chip.win {
+      background: #dcfce7;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="gameCard">
+    <div class="top-bar">
+      <h1>Guess the Number</h1>
+      <button id="muteBtn" class="mute-btn" type="button" aria-pressed="false">Sound: On</button>
+    </div>
+
+    <div class="mode-row" role="group" aria-label="Game mode">
+      <button class="mode-btn active" type="button" data-mode="solo">1 Player (Solo)</button>
+      <button class="mode-btn" type="button" data-mode="two">2 Players (Pass &amp; Play)</button>
+    </div>
+
+    <p class="subtitle" id="subtitle">I'm thinking of a whole number between 1 and 20.</p>
+
+    <div class="difficulty-row" role="group" aria-label="Difficulty level">
+      <button class="diff-btn" type="button" data-max="10">Easy (1–10)</button>
+      <button class="diff-btn active" type="button" data-max="20">Medium (1–20)</button>
+      <button class="diff-btn" type="button" data-max="100">Hard (1–100)</button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stats" id="attemptsBadge">Guesses: 0 / 5</div>
+      <div class="stats best" id="bestBadge">Best: —</div>
+    </div>
+
+    <div id="setupControls" class="controls hidden">
+      <input
+        id="secretInput"
+        type="password"
+        inputmode="numeric"
+        placeholder="Secret (1-20)"
+        aria-label="Player 1 enter secret number"
+      >
+      <button id="lockSecretBtn" class="primary-btn lock-btn" type="button">Lock Number</button>
+    </div>
+
+    <div id="guessControls" class="controls">
+      <input
+        id="guessInput"
+        type="number"
+        min="1"
+        max="20"
+        step="1"
+        placeholder="1 - 20"
+        aria-label="Enter your guess"
+      >
+      <button id="guessBtn" class="primary-btn" type="button">Guess</button>
+    </div>
+
+    <p id="message" class="message" aria-live="polite">You have 5 guesses. Good luck!</p>
+
+    <div id="historyWrap" class="history-wrap hidden">
+      <p class="history-label">Previous Guesses</p>
+      <div id="historyList" class="history-list"></div>
+    </div>
+
+    <button id="playAgainBtn" class="primary-btn play-again hidden" type="button">Play Again</button>
+  </main>
+
+  <script>
+    const maxAttemptsByDifficulty = { 10: 4, 20: 5, 100: 7 };
+
+    let gameMode = "solo"; // "solo" or "two"
+    let maxNumber = 20;
+    let maxAttempts = maxAttemptsByDifficulty[maxNumber];
+    let secretNumber = Math.floor(Math.random() * maxNumber) + 1;
+    let attempts = 0;
+    let lowBound = 1;
+    let highBound = maxNumber;
+    let gameOver = false;
+    let previousGuesses = [];
+    let isMuted = false;
+    let audioCtx = null;
+
+    let bestScores = { 10: null, 20: null, 100: null };
+    try {
+      const saved = localStorage.getItem("guessNumberBestScores");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === "object") {
+          bestScores = { ...bestScores, ...parsed };
+        }
+      }
+    } catch (e) {
+      // Ignore storage errors in restricted environments
+    }
+
+    const gameCard = document.getElementById("gameCard");
+    const subtitleEl = document.getElementById("subtitle");
+    const muteBtn = document.getElementById("muteBtn");
+    const modeButtons = document.querySelectorAll(".mode-btn");
+    const diffButtons = document.querySelectorAll(".diff-btn");
+    const setupControls = document.getElementById("setupControls");
+    const secretInput = document.getElementById("secretInput");
+    const lockSecretBtn = document.getElementById("lockSecretBtn");
+    const guessControls = document.getElementById("guessControls");
+    const guessInput = document.getElementById("guessInput");
+    const guessBtn = document.getElementById("guessBtn");
+    const messageEl = document.getElementById("message");
+    const attemptsBadge = document.getElementById("attemptsBadge");
+    const bestBadge = document.getElementById("bestBadge");
+    const historyWrap = document.getElementById("historyWrap");
+    const historyList = document.getElementById("historyList");
+    const playAgainBtn = document.getElementById("playAgainBtn");
+
+    function triggerCardEffect(effectClass) {
+      gameCard.classList.remove("shake", "pop");
+      void gameCard.offsetWidth;
+      gameCard.classList.add(effectClass);
+    }
+
+    function playTone(freq, duration, type = "sine", delay = 0) {
+      if (isMuted) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const startTime = audioCtx.currentTime + delay;
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.08, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      } catch (e) {
+        // Ignore audio errors if unsupported
+      }
+    }
+
+    function playSound(kind) {
+      if (kind === "hint") {
+        playTone(360, 0.12, "triangle");
+      } else if (kind === "error") {
+        playTone(200, 0.15, "sawtooth");
+      } else if (kind === "lock") {
+        playTone(440, 0.1, "sine", 0);
+        playTone(587.33, 0.14, "sine", 0.08);
+      } else if (kind === "lose") {
+        playTone(300, 0.15, "triangle", 0);
+        playTone(220, 0.25, "triangle", 0.15);
+      } else if (kind === "win") {
+        playTone(523.25, 0.12, "sine", 0);
+        playTone(659.25, 0.12, "sine", 0.1);
+        playTone(783.99, 0.22, "sine", 0.2);
+      }
+    }
+
+    function updateAttemptsBadge() {
+      attemptsBadge.textContent = "Guesses: " + attempts + " / " + maxAttempts;
+      const remaining = maxAttempts - attempts;
+      attemptsBadge.classList.toggle("low-lives", !gameOver && remaining === 1);
+    }
+
+    function updateBestBadge() {
+      if (gameMode === "two") {
+        bestBadge.textContent = "Pass & Play";
+        return;
+      }
+      const currentBest = bestScores[maxNumber];
+      bestBadge.textContent = currentBest === null ? "Best: —" : "Best: " + currentBest;
+    }
+
+    function addGuessChip(guess, direction) {
+      historyWrap.classList.remove("hidden");
+      const chip = document.createElement("span");
+      chip.className = direction === "win" ? "chip win" : "chip";
+      const arrow = direction === "low" ? " ↑" : direction === "high" ? " ↓" : " ✓";
+      chip.textContent = guess + arrow;
+      historyList.appendChild(chip);
+    }
+
+    function endRound() {
+      gameOver = true;
+      guessInput.disabled = true;
+      guessBtn.disabled = true;
+      attemptsBadge.classList.remove("low-lives");
+      playAgainBtn.classList.remove("hidden");
+    }
+
+    function lockSecretNumber() {
+      const chosen = Number(secretInput.value.trim());
+      if (!secretInput.value.trim() || !Number.isInteger(chosen) || chosen < 1 || chosen > maxNumber) {
+        messageEl.textContent = "Player 1: Enter a whole number between 1 and " + maxNumber + ".";
+        messageEl.className = "message error";
+        playSound("error");
+        triggerCardEffect("shake");
+        secretInput.focus();
+        return;
+      }
+
+      secretNumber = chosen;
+      secretInput.value = "";
+      setupControls.classList.add("hidden");
+      guessControls.classList.remove("hidden");
+      subtitleEl.textContent = "Player 2: Guess Player 1's number (1–" + maxNumber + ").";
+      messageEl.textContent = "Secret locked! Player 2 has " + maxAttempts + " guesses.";
+      messageEl.className = "message";
+      playSound("lock");
+      guessInput.focus();
+    }
+
+    function checkGuess() {
+      if (gameOver) return;
+
+      const guess = Number(guessInput.value);
+
+      if (!guessInput.value || !Number.isInteger(guess) || guess < 1 || guess > maxNumber) {
+        messageEl.textContent = "Please enter a whole number between 1 and " + maxNumber + ".";
+        messageEl.className = "message error";
+        playSound("error");
+        triggerCardEffect("shake");
+        return;
+      }
+
+      if (previousGuesses.includes(guess)) {
+        messageEl.textContent = "You already guessed " + guess + "! Try a different number.";
+        messageEl.className = "message error";
+        playSound("error");
+        triggerCardEffect("shake");
+        guessInput.select();
+        return;
+      }
+
+      previousGuesses.push(guess);
+      attempts += 1;
+      updateAttemptsBadge();
+
+      if (guess === secretNumber) {
+        const word = attempts === 1 ? "guess" : "guesses";
+        const winnerPrefix = gameMode === "two" ? "Player 2 got it" : "You got it";
+        messageEl.textContent = winnerPrefix + " in " + attempts + " " + word + "! The number was " + secretNumber + ".";
+        messageEl.className = "message win";
+        addGuessChip(guess, "win");
+        playSound("win");
+        triggerCardEffect("pop");
+
+        if (gameMode === "solo" && (bestScores[maxNumber] === null || attempts < bestScores[maxNumber])) {
+          bestScores[maxNumber] = attempts;
+          updateBestBadge();
+          try {
+            localStorage.setItem("guessNumberBestScores", JSON.stringify(bestScores));
+          } catch (e) {
+            // Ignore storage errors in restricted environments
+          }
+        }
+
+        endRound();
+        return;
+      }
+
+      if (guess < secretNumber) {
+        lowBound = Math.max(lowBound, guess + 1);
+        addGuessChip(guess, "low");
+      } else {
+        highBound = Math.min(highBound, guess - 1);
+        addGuessChip(guess, "high");
+      }
+
+      if (attempts >= maxAttempts) {
+        const losePrefix = gameMode === "two" ? "Player 1 wins! Player 2 ran out of guesses." : "Out of guesses!";
+        messageEl.textContent = losePrefix + " The number was " + secretNumber + ".";
+        messageEl.className = "message error";
+        playSound("lose");
+        triggerCardEffect("shake");
+        endRound();
+        return;
+      }
+
+      const directionText = guess < secretNumber ? "Too low!" : "Too high!";
+      const rangeHint = lowBound === highBound
+        ? "Only " + lowBound + " is left!"
+        : "Try between " + lowBound + " and " + highBound + ".";
+      messageEl.textContent = directionText + " " + rangeHint;
+      messageEl.className = "message hint";
+      playSound("hint");
+      guessInput.select();
+    }
+
+    function resetGame() {
+      maxAttempts = maxAttemptsByDifficulty[maxNumber];
+      attempts = 0;
+      lowBound = 1;
+      highBound = maxNumber;
+      gameOver = false;
+      previousGuesses = [];
+      guessInput.max = String(maxNumber);
+      guessInput.placeholder = "1 - " + maxNumber;
+      secretInput.placeholder = "Secret (1-" + maxNumber + ")";
+      updateAttemptsBadge();
+      updateBestBadge();
+      historyList.innerHTML = "";
+      historyWrap.classList.add("hidden");
+      guessInput.value = "";
+      guessInput.disabled = false;
+      guessBtn.disabled = false;
+      playAgainBtn.classList.add("hidden");
+
+      if (gameMode === "two") {
+        secretNumber = null;
+        setupControls.classList.remove("hidden");
+        guessControls.classList.add("hidden");
+        subtitleEl.textContent = "Player 1: Pick a secret number (1–" + maxNumber + ") while Player 2 looks away!";
+        messageEl.textContent = "Type your secret number and click Lock Number.";
+        messageEl.className = "message";
+        secretInput.value = "";
+        secretInput.focus();
+      } else {
+        secretNumber = Math.floor(Math.random() * maxNumber) + 1;
+        setupControls.classList.add("hidden");
+        guessControls.classList.remove("hidden");
+        subtitleEl.textContent = "I'm thinking of a whole number between 1 and " + maxNumber + ".";
+        messageEl.textContent = "You have " + maxAttempts + " guesses. Good luck!";
+        messageEl.className = "message";
+        guessInput.focus();
+      }
+    }
+
+    modeButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const chosenMode = btn.dataset.mode;
+        if (chosenMode === gameMode) return;
+        gameMode = chosenMode;
+        modeButtons.forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        resetGame();
+      });
+    });
+
+    diffButtons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const chosenMax = Number(btn.dataset.max);
+        if (chosenMax === maxNumber && attempts === 0 && !gameOver) return;
+        maxNumber = chosenMax;
+        diffButtons.forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        resetGame();
+      });
+    });
+
+    muteBtn.addEventListener("click", function () {
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? "Sound: Off" : "Sound: On";
+      muteBtn.setAttribute("aria-pressed", String(isMuted));
+    });
+
+    updateAttemptsBadge();
+    updateBestBadge();
+    lockSecretBtn.addEventListener("click", lockSecretNumber);
+    secretInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        lockSecretNumber();
+      }
+    });
+    guessBtn.addEventListener("click", checkGuess);
+    guessInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        checkGuess();
+      }
+    });
+    playAgainBtn.addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
