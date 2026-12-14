@@ -4,11 +4,12 @@ import ProfileCard from '../components/ProfileCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Icon from '../components/Icon.astro';
 import { SITE, SOCIALS } from '../consts';
-import { articleNumberMap, getPublishedPosts } from '../utils/posts';
+import { articleNumberMap, getPublishedPosts, orderForGrid } from '../utils/posts';
 import { withBase } from '../utils/url';
 
 const posts = await getPublishedPosts();
 const numbers = articleNumberMap(posts);
+const displayPosts = orderForGrid(posts, numbers);
 ---
 
 <BaseLayout>
@@ -148,7 +149,7 @@ const numbers = articleNumberMap(posts);
 
       <div class="mt-9 grid gap-6 sm:grid-cols-2 sm:gap-7">
         {
-          posts.map((post) => (
+          displayPosts.map((post) => (
             <ArticleCard post={post} number={numbers.get(post.id)} />
           ))
         }

@@ -70,3 +70,34 @@ export async function getPublishedPosts(): Promise<BlogPost[]> {
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
   );
 }
+
+/**
+ * Susun ulang untuk grid 2 kolom agar posisi kiri = nomor ganjil,
+ * posisi kanan = nomor genap (berdasarkan nomor arsip global).
+ * Urutan tetap dari pasangan terbaru ke yang lebih lama.
+ */
+export function orderForGrid(
+  posts: BlogPost[],
+  numbers: Map<string, number>,
+): BlogPost[] {
+  const sorted = [...posts].sort(
+    (a, b) => (numbers.get(b.id) ?? 0) - (numbers.get(a.id) ?? 0),
+  );
+  const result: BlogPost[] = [];
+
+  for (let i = 0; i < sorted.length; i += 2) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (!b) {
+      result.push(a);
+      continue;
+    }
+    const aOdd = ((numbers.get(a.id) ?? 0) % 2) === 1;
+    const bOdd = ((numbers.get(b.id) ?? 0) % 2) === 1;
+    if (aOdd && !bOdd) result.push(a, b);
+    else if (!aOdd && bOdd) result.push(b, a);
+    else result.push(a, b);
+  }
+
+  return result;
+}
