@@ -4,7 +4,7 @@ description: "Merenungkan sejarah Ujian Turing tahun 1950 dan bagaimana pertanya
 pubDate: 2026-12-11
 author: "Cak IP"
 tags: ["sejarah ai","ujian turing","alan turing","teknologi"]
-accent: "clay"
+accent: "sage"
 ---
 
 Beberapa sore lalu, saya duduk di teras rumah menikmati segelas teh hangat sembari memperhatikan keponakan saya yang sedang asyik ngobrol dengan teman-temannya. Suasana riuh, tawa pecah menyela pembicaraan, dan sesekali ada keheningan yang sarat makna. Dari interaksi sederhana itu, saya mendadak teringat sebuah pertanyaan mendasar yang pernah diajukan puluhan tahun lalu. Mengapa percakapan terasa begitu alamiah bagi kita, manusia? Bahasa bukan sekadar tumpukan kata, melainkan cermin dari cara kita berpikir, merasakan, serta memahami dunia di sekitar kita. Ketika kita berbicara, kita tidak hanya menyampaikan data, tetapi juga empati, humor, dan tatanan logika yang rumit.
