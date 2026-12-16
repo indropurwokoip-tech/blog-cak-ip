@@ -45,6 +45,17 @@ const topics = [...new Set(posts.flatMap((post) => post.data.tags))];
             Tulisan tentang proses belajar, hal-hal yang saya pikirkan terlalu lama, dan
             kadang-kadang sekadar alasan untuk membuka editor teks.
           </p>
+          <a
+            href={withBase('/arsip')}
+            class="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent"
+          >
+            Lihat arsip tabel (judul + sinopsis)
+            <Icon
+              name="arrow-right"
+              size={15}
+              class="transition-transform duration-300 group-hover:translate-x-1"
+            />
+          </a>
         </div>
 
         <div

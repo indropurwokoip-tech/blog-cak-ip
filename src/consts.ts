@@ -12,6 +12,7 @@ export const SITE = {
 export const NAV_LINKS = [
   { label: 'Beranda', href: '/' },
   { label: 'Artikel', href: '/blog' },
+  { label: 'Arsip', href: '/arsip' },
   { label: 'Game', href: '/game' },
   { label: 'Tentang', href: '/about' },
 ] as const;
