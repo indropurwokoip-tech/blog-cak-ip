@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cak IP Says — Tebak Kata Harian</title>
+  <meta name="description" content="Tebak kata lima huruf dalam enam kesempatan. Game kata harian buatan Cak IP — gratis, tanpa akun, langsung dimainkan di peramban." />
+  <meta name="theme-color" content="#faf6ee" />
+  <link rel="icon" type="image/svg+xml" href="/blog-cak-ip/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    // Mengikuti tema blog (localStorage 'theme') agar terasa satu situs.
+    try {
+      var t = localStorage.getItem('theme');
+      var dark = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#13100d' : '#faf6ee');
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="../">← Semua game</a>
+    <div class="brand" aria-label="Cak IP Says">
+      <span class="brand-name">Cak IP</span>
+      <span class="brand-says">Says</span>
+    </div>
+    <div class="top-actions">
+      <span class="mode-badge" id="modeBadge">Harian</span>
+      <button class="btn btn-ghost" id="practiceBtn" type="button">Mode Latihan</button>
+      <button class="btn btn-icon" id="statsBtn" type="button" aria-label="Statistik" title="Statistik">▥</button>
+      <button class="btn btn-icon" id="helpBtn" type="button" aria-label="Cara main" title="Cara main">?</button>
+      <button class="btn btn-icon" id="themeBtn" type="button" aria-label="Ganti tema" title="Ganti tema">☀</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">Tebak kata harian</p>
+      <h1>Cak IP <em>Says</em></h1>
+      <p class="cak-line" id="cakLine">“Tebak kata lima huruf. Enam kesempatan. Cak IP percaya kamu bisa.”</p>
+    </section>
+
+    <section class="game" aria-label="Permainan Cak IP Says">
+      <div class="board" id="board" role="grid" aria-label="Papan tebakan, enam baris lima huruf"></div>
+
+      <div class="hint-row">
+        <button class="btn btn-hint" id="hintBtn" type="button" disabled>💡 Minta petunjuk</button>
+        <span class="hint-text" id="hintText" hidden></span>
+      </div>
+
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+
+      <div class="keyboard" id="keyboard" aria-label="Keyboard huruf"></div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>Cak IP Says — dibuat untuk jeda sejenak.</span>
+    <a href="../">Kembali ke daftar game</a>
+  </footer>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

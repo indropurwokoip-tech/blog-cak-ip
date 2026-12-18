@@ -13,6 +13,7 @@
     "auto-post": "node scripts/auto-post.mjs",
     "auto-ai-news": "node scripts/auto-ai-news.mjs",
     "new-post": "node scripts/new-post.mjs",
+    "test:game": "node scripts/test-cak-ip-says.mjs",
     "astro": "astro"
   },
   "dependencies": {
