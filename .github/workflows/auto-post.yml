@@ -4,6 +4,8 @@ on:
   schedule:
     # Setiap hari pukul 00:00 UTC = 07:00 WIB.
     - cron: '0 0 * * *'
+    # Retry kedua pukul 12:00 UTC = 19:00 WIB, hanya bila belum ada artikel hari itu.
+    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
       topic:

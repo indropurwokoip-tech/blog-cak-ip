@@ -150,6 +150,23 @@ function buildFrontmatter({ title, description, pubDate, tags, accent }) {
   ].join('\n');
 }
 
+function parsePubDate(text) {
+  const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  if (!frontmatter) return null;
+  const line = frontmatter[1].match(/^pubDate:\s*(\d{4}-\d{2}-\d{2})/m);
+  return line ? line[1] : null;
+}
+
+// Cegah dua artikel biografi pada hari yang sama (mis. jadwal retry kedua).
+async function hasArticleToday(files) {
+  const today = todayInJakarta();
+  for (const file of files) {
+    const text = await readFile(file.file, 'utf8');
+    if (parsePubDate(text) === today) return true;
+  }
+  return false;
+}
+
 function parseTitle(text) {
   const frontmatter = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!frontmatter) return null;
@@ -629,6 +646,17 @@ async function main() {
   const existingTitles = await loadExistingTitles(files);
 
   const forced = (process.env.TOPIC || '').trim();
+
+  // Jadwal retry kedua tidak boleh membuat artikel ganda di hari yang sama.
+  // TOPIC yang dipaksa manual tetap boleh menambah artikel.
+  if (!forced && (await hasArticleToday(files))) {
+    annotate('notice', 'Sudah ada artikel biografi hari ini; run ini dilewati.');
+    await appendSummary(
+      '## Auto-post\n\n- Status: **dilewati**\n- Alasan: sudah ada artikel biografi untuk hari ini (retry kedua tidak menduplikasi).\n',
+    );
+    return;
+  }
+
   let topic;
 
   if (forced) {
