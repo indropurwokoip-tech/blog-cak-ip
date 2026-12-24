@@ -47,9 +47,12 @@ const API_BASE = (
 ).replace(/\/+$/, '');
 const REQUEST_TIMEOUT_MS = 240_000;
 const MAX_OUTPUT_TOKENS = 16_384;
-const NETWORK_ATTEMPTS = 4;
+// Retry jaringan: 5 percobaan dengan backoff eksponensial (10 dtk -> 2 mnt),
+// menghormati header Retry-After bila dikirim Google (dibatasi RETRY_MAX_MS).
+const NETWORK_ATTEMPTS = Number(process.env.NETWORK_ATTEMPTS || 5);
 const MAX_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 8_000;
+const RETRY_BASE_MS = 10_000;
+const RETRY_MAX_MS = 120_000;
 const MIN_WORDS = 950;
 const MAX_WORDS = 1_700;
 const TARGET_HEADINGS = 5;
@@ -107,6 +110,16 @@ async function appendSummary(markdown) {
 
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// Daftar model yang dicoba berurutan: model utama lalu cadangan dari env.
+function modelCandidates() {
+  const primary = (process.env.AI_MODEL || DEFAULT_MODEL).trim();
+  const extra = (process.env.AI_MODEL_FALLBACKS || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  return [...new Set([primary, ...extra].filter(Boolean))];
 }
 
 function countWords(text) {
@@ -363,6 +376,21 @@ async function once(url, init) {
       `Gemini HTTP ${response.status}: ${text.slice(0, 300).trim()}`,
     );
     error.retryable = true;
+
+    // Hormati Retry-After (detik atau tanggal HTTP) bila tersedia.
+    const header = response.headers.get('retry-after');
+    if (header) {
+      const seconds = Number(header);
+      if (Number.isFinite(seconds) && seconds >= 0) {
+        error.retryAfterMs = seconds * 1000;
+      } else {
+        const dateMs = Date.parse(header);
+        if (!Number.isNaN(dateMs)) {
+          error.retryAfterMs = Math.max(0, dateMs - Date.now());
+        }
+      }
+    }
+
     throw error;
   }
 
@@ -391,9 +419,17 @@ async function requestWithRetry(url, init) {
       lastError = error;
       if (!error.retryable || attempt === NETWORK_ATTEMPTS) throw error;
 
-      const delayMs = attempt * RETRY_DELAY_MS;
+      const backoffMs = Math.min(
+        RETRY_MAX_MS,
+        RETRY_BASE_MS * 2 ** (attempt - 1),
+      );
+      const hintedMs = Math.min(
+        RETRY_MAX_MS,
+        Number(error.retryAfterMs) || 0,
+      );
+      const delayMs = Math.max(backoffMs, hintedMs);
       console.warn(
-        `Permintaan gagal (${error.message}). Mencoba lagi dalam ${delayMs / 1000} detik...`,
+        `Permintaan gagal (${error.message}). Mencoba lagi dalam ${Math.round(delayMs / 1000)} detik (percobaan ${attempt + 1}/${NETWORK_ATTEMPTS})...`,
       );
       await sleep(delayMs);
     }
@@ -456,21 +492,16 @@ function parseJsonObject(text) {
 }
 
 async function generateArticle({ topic, apiKey, model, existingTitles }) {
-  const fallbackModel = 'gemini-3.5-flash-lite';
-  let currentModel = model;
-  let switched = currentModel === fallbackModel;
+  const url = `${API_BASE}/${encodeURIComponent(model)}:generateContent`;
   let hint = '';
   let lastMessage = '';
-  let attempt = 0;
 
-  while (attempt < MAX_ATTEMPTS) {
+  for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt += 1) {
     try {
-      attempt += 1;
       if (attempt > 1) {
         console.log(`Percobaan generate ${attempt}/${MAX_ATTEMPTS}...`);
       }
 
-      const url = `${API_BASE}/${encodeURIComponent(currentModel)}:generateContent`;
       const data = await requestWithRetry(url, {
         method: 'POST',
         headers: {
@@ -483,34 +514,14 @@ async function generateArticle({ topic, apiKey, model, existingTitles }) {
       const parsed = parseJsonObject(extractText(data));
       return validateArticle(parsed, { topic, existingTitles });
     } catch (error) {
-      if (error instanceof ValidationError) {
-        hint = buildRepairHint(error.message);
-        lastMessage = error.message;
-        annotate(
-          'warning',
-          `Output AI belum valid (percobaan ${attempt}/${MAX_ATTEMPTS}): ${error.message}`,
-        );
-        continue;
-      }
+      if (!(error instanceof ValidationError)) throw error;
 
-      const message = String(error.message || '');
-      const overloaded =
-        /HTTP (429|503)\b/.test(message) || /UNAVAILABLE|high demand/i.test(message);
-
-      if (overloaded && !switched) {
-        switched = true;
-        currentModel = fallbackModel;
-        lastMessage = message;
-        // Peralihan model tidak memakan jatah percobaan validasi.
-        attempt -= 1;
-        annotate(
-          'warning',
-          `Model ${model} sedang sibuk (${message}). Beralih ke ${fallbackModel}.`,
-        );
-        continue;
-      }
-
-      throw error;
+      hint = buildRepairHint(error.message);
+      lastMessage = error.message;
+      annotate(
+        'warning',
+        `Output AI belum valid (percobaan ${attempt}/${MAX_ATTEMPTS}): ${error.message}`,
+      );
     }
   }
 
@@ -677,18 +688,38 @@ async function main() {
     );
   }
 
-  const model = (process.env.AI_MODEL || DEFAULT_MODEL).trim();
+  const models = modelCandidates();
   const dryRun = process.env.DRY_RUN === '1';
 
-  console.log(`Model: ${model}`);
+  console.log(`Model: ${models.join(' -> ')}`);
   console.log(`Tonggak: ${topic.name} (${topic.year}) - ${topic.focus}`);
 
-  const article = await generateArticle({
-    topic,
-    apiKey,
-    model,
-    existingTitles,
-  });
+  let article;
+  let lastError;
+  for (const model of models) {
+    try {
+      article = await generateArticle({
+        topic,
+        apiKey,
+        model,
+        existingTitles,
+      });
+      if (model !== models[0]) {
+        annotate('warning', `Artikel berhasil dibuat dengan model cadangan ${model}.`);
+      }
+      break;
+    } catch (error) {
+      lastError = error;
+      annotate(
+        'warning',
+        `Model ${model} gagal: ${error.message}. Mencoba model berikutnya...`,
+      );
+    }
+  }
+
+  if (!article) {
+    throw lastError || new Error('Semua model Gemini gagal.');
+  }
 
   const pubDate = todayInJakarta();
   const content = `${buildFrontmatter({
