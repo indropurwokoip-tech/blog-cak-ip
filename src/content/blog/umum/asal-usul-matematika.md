@@ -15,7 +15,7 @@ reviewed_at: 2026-12-26T05:15:28.461Z
 
 Sore itu saya duduk di dapur sambil menemani anak saya membagi pisang. Ia mengambil pensil, lalu menggoreskan garis pendek satu per satu di pinggir meja: satu untuk ayah, satu untuk ibu, satu untuk dirinya, dan satu lagi untuk adik yang belum sampai pulang. Garis-garis itu tidak rapi. Ada yang miring, ada yang hampir bertumpuk. Tetapi ia menatapnya dengan serius, seolah garis itu bisa menjaga janji supaya tidak ada yang kebagian dua kali atau justru terlewat.
 
-Lalu ia mengangkat kepala dan bertanya, santai sekali: "Cak, siapa yang pertama kali bikin angka?" Saya tersenyum, tapi pertanyaan itu diam-diam tinggal lama. Kita sering menerima angka seolah sudah ada sejak dunia dibuat: ada di buku teks, di layar ponsel, di daftar harga, di jam dinding. Jarang sekali kita berhenti sejenak dan membayangkan bahwa dulu, sebelum ada lambang apa pun, seseorang harus menghitung dengan cara yang lebih sederhanaâ€”dan bahwa goresan pensil di meja dapur itu sebenarnya masih sedikit bersaudara dengan cara itu.
+Lalu ia mengangkat kepala dan bertanya, santai sekali: "Cak, siapa yang pertama kali bikin angka?" Saya tersenyum, tapi pertanyaan itu diam-diam tinggal lama. Kita sering menerima angka seolah sudah ada sejak dunia dibuat: ada di buku teks, di layar ponsel, di daftar harga, di jam dinding. Jarang sekali kita berhenti sejenak dan membayangkan bahwa dulu, sebelum ada lambang apa pun, seseorang harus menghitung dengan cara yang lebih sederhana, dan bahwa goresan pensil di meja dapur itu sebenarnya masih sedikit bersaudara dengan cara itu.
 
 ## Sebelum ada angka, ada kebutuhan untuk mengingat
 
@@ -37,11 +37,11 @@ Karena itu pula, tidak ada satu pun tempat atau satu orang yang bisa disebut seb
 
 ## Perjalanan panjang lambang yang kita pakai sekarang
 
-Salah satu bagian yang paling membuat saya terharu adalah perjalanan angka yang kita tulis hari ini. Lambang yang dipakai di mana-mana, yang biasa disebut sebagai angka Indiaâ€“Arab, tidak langsung muncul dalam bentuknya yang sekarang. Ia berpindah dari satu daerah ke daerah lain, disalin, diubah, disesuaikan, dan akhirnya menjadi kebiasaan bersama lewat perdagangan, kitab, serta percakapan antara para peneliti dan penulis yang berjauhan.
+Salah satu bagian yang paling membuat saya terharu adalah perjalanan angka yang kita tulis hari ini. Lambang yang dipakai di mana-mana, yang biasa disebut sebagai angka India atau Arab, tidak langsung muncul dalam bentuknya yang sekarang. Ia berpindah dari satu daerah ke daerah lain, disalin, diubah, disesuaikan, dan akhirnya menjadi kebiasaan bersama lewat perdagangan, kitab, serta percakapan antara para peneliti dan penulis yang berjauhan.
 
 Yang membuat sistem ini begitu kuat bukan sekadar bentuk tulisannya, melainkan idenya: posisi sebuah lambang ikut menentukan nilainya. Dalam tulisan 12 dan 21, lambang 1 dan 2 bisa berarti berbeda karena tempatnya berbeda. Gagasan nilai menurut posisi ini, ditambah kehadiran tanda kosong yang kemudian dikenal sebagai nol, memberi cara yang jauh lebih ringkas untuk menulis bilangan besar dan melakukan hitungan yang panjang.
 
-Saya suka membayangkan betapa melegakannya dulu ketika seseorang menyadari bahwa tanda kosong pun bisa diperlukan. Tanpa ia, "kosong" mudah kabur, dan angka bisa jadi ambigu. Sejak saat itu, sesuatu yang tidak ada pun mendapat tempatâ€”bukan hanya sebagai tanda absen, melainkan sebagai bagian dari cara berpikir. Ada semacam kerendahan hati di sini: bahkan untuk mengatakan "tidak ada", manusia perlu sebuah lambang supaya bisa saling mengerti.
+Saya suka membayangkan betapa melegakannya dulu ketika seseorang menyadari bahwa tanda kosong pun bisa diperlukan. Tanpa ia, "kosong" mudah kabur, dan angka bisa jadi ambigu. Sejak saat itu, sesuatu yang tidak ada pun mendapat tempat bukan hanya sebagai tanda absen, melainkan sebagai bagian dari cara berpikir. Ada semacam kerendahan hati di sini: bahkan untuk mengatakan "tidak ada", manusia perlu sebuah lambang supaya bisa saling mengerti.
 
 Perjalanan ini juga mengingatkan saya bahwa pengetahuan jarang sekali milik satu budaya saja. Ada yang menyusun idenya, ada yang merapikan tulisannya, ada yang menerjemahkannya, ada pula yang membawanya ke pasar dan ke sekolah sampai akhirnya terasa "wajar" bagi kita semua. Apa yang hari ini tampak begitu wajar di layar ponsel sebenarnya menyimpan jejak panjang tentang usaha bersama manusia lintas tempat dan waktu.
 
@@ -59,7 +59,7 @@ Hal yang sama juga dekat dengan keseharian pelaku usaha kecil. Saat pemilik waru
 
 Mungkin pertanyaan anak saya tadi tidak perlu dijawab dengan nama tokoh, tahun, atau daftar penemuan yang panjang. Jawaban yang lebih dekat dengan kenyataan begini: angka lahir karena manusia perlu mengingat, lalu perlu berbagi, lalu perlu saling percaya, dan akhirnya perlu membayangkan. Goresan miring di meja dapur itu bukan sisa dari masa primitif; ia adalah versi kecil dari dorongan yang sama yang sampai hari ini membuat kita menulis daftar belanja, membagi jadwal, dan menimbang berapa waktu yang masih tersisa untuk besok.
 
-Saya jadi berpikir, barangkali cara paling mudah untuk mengenal asal-usul matematika bukan membuka buku sejarah yang tebal dulu, melainkan memperhatikan satu kejadian kecil di sekitar kita hari ini. Anak yang menggoreskan tanda saat membagi pisang, guru yang membagi lembar kerja supaya semua murid mendapat bagian yang sama, atau kita sendiri yang menambah satu baris di buku catatan karena takut lupaâ€”di sana matematika masih terus dilahirkan, pelan-pelan, tanpa suara keras.
+Saya jadi berpikir, barangkali cara paling mudah untuk mengenal asal-usul matematika bukan membuka buku sejarah yang tebal dulu, melainkan memperhatikan satu kejadian kecil di sekitar kita hari ini. Anak yang menggoreskan tanda saat membagi pisang, guru yang membagi lembar kerja supaya semua murid mendapat bagian yang sama, atau kita sendiri yang menambah satu baris di buku catatan karena takut lupa, di sana matematika masih terus dilahirkan, pelan-pelan, tanpa suara keras.
 
 Kalau Anda punya pertanyaan kecil yang pernah ditanyakan anak, murid, atau pelanggan tentang angka, saya dengan senang hati ingin mendengarnya. Siapa tahu dari pertanyaan itu kita bisa menelusuri kembali jalan panjang yang mulai dari satu goresan pensil di meja.
 
