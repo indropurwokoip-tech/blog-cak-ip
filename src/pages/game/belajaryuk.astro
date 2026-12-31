@@ -1,0 +1,147 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import { withBase } from '../../utils/url';
+
+const WORKER_API_BASE = 'https://belajaryuk-bot.ipman08.workers.dev';
+const BOT_USERNAME = 'CakIP_bot';
+const TELEGRAM_LINK = `https://t.me/${BOT_USERNAME}?start=belajaryuk`;
+
+const steps = [
+  {
+    title: 'Buka Telegram',
+    text: 'Cari bot CakIP_bot dan salin URL-nya, atau klik tautan "Main di Telegram" di bawah ini.',
+  },
+  {
+    title: 'Kirim /belajaryuk',
+    text: 'Tepat satu kali untuk mulai kuis: bot akan mengirim 10 soal acak (atau semua soal yang tersedia).',
+  },
+  {
+    title: 'Jawab lewat tombol',
+    text: 'Setiap soal punya tombol A–D. Klik jawaban Anda, lalu lihat penjelasan dan tautur ke artikel sumber.',
+  },
+  {
+    title: 'Selesai',
+    text: 'Sesi berakhir dengan skor Anda. Gunakan tombol "Bagikan hasil" untuk berbagi, atau lihat papan peringkat di bawah.',
+  },
+] as const;
+---
+
+<BaseLayout
+  title="BelajarYuk"
+  description="Kuis edukasi interaktif di Telegram berbasis artikel Blog Cak IP: soal, penjelasan, skor, dan papan peringkat."
+>
+  <section class="relative overflow-hidden border-b border-line/70">
+    <div class="hero-glow pointer-events-none absolute inset-0 opacity-80" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-20">
+      <a
+        href={withBase('/game')}
+        class="group inline-flex items-center gap-1.5 text-xs font-medium text-muted transition hover:text-accent"
+      >
+        <Icon
+          name="arrow-left"
+          size={14}
+          class="transition-transform duration-300 group-hover:-translate-x-0.5"
+        />
+        Kembali ke Game
+      </a>
+
+      <div class="mt-8">
+        <p class="eyebrow">Game Telegram</p>
+        <h1
+          class="mt-4 font-serif text-4xl font-semibold leading-[1.1] tracking-[-0.02em] text-ink sm:text-5xl"
+        >
+          BelajarYuk,
+          <span class="block italic text-accent">kuis edukasi.</span>
+        </h1>
+        <p class="mt-5 max-w-xl text-[0.98rem] leading-relaxed text-muted sm:text-lg">
+          Kuis interaktif di Telegram dengan soal yang diambil dari artikel Blog Cak IP. Setiap soal
+          punya penjelasan dan tautur ke artikel sumber.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-16">
+    <div class="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div class="space-y-6">
+        <div
+          class="rounded-3xl border border-line bg-surface p-6 sm:p-8"
+        >
+          <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">Cara main</h2>
+          <ol class="mt-5 space-y-4 text-sm leading-relaxed text-muted">
+            {
+              steps.map((step, i) => (
+                <li class="flex gap-3">
+                  <span
+                    class="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-line bg-page text-[10px] font-semibold text-muted"
+                  >
+                    {i + 1}
+                  </span>
+                  <span>
+                    <b>{step.title}.</b> {step.text}
+                  </span>
+                </li>
+              ))
+            }
+          </ol>
+
+          <div class="mt-8">
+            <a
+              href={TELEGRAM_LINK}
+              target="_blank"
+              rel="noopener"
+              class="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-xs font-semibold text-accent-contrast transition hover:opacity-90"
+            >
+              Main di Telegram
+              <Icon name="arrow-up-right" size={14} />
+            </a>
+            <p class="mt-3 text-xs leading-relaxed text-muted">
+              Bot: <code>{BOT_USERNAME}</code> · Mulai dengan /belajaryuk
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-line bg-surface p-6 sm:p-8">
+        <h2 class="font-serif text-xl font-semibold text-ink sm:text-2xl">Papan peringkat</h2>
+        <p class="mt-2 text-sm leading-relaxed text-muted">
+          Skor mingguan (7 hari terakhir) dari database BelajarYuk.
+        </p>
+        <div id="leaderboard" class="mt-4 text-sm text-muted">Memuat papan...</div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const apiBase = 'https://belajaryuk-bot.ipman08.workers.dev';
+    const loadLeaderboard = async () => {
+      try {
+        const res = await fetch(`${apiBase}/api/leaderboard?period=week&limit=10`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const el = document.getElementById('leaderboard');
+        if (!el) return;
+        if (!data.leaderboard || data.leaderboard.length === 0) {
+          el.textContent = 'Belum ada data mingguan.';
+          return;
+        }
+        const items = data.leaderboard
+          .map(
+            (u, i) =>
+              `<li class="flex justify-between gap-4 border-b border-line/70 py-2 last:border-0">
+                <span class="font-medium text-ink">${i + 1}. ${u.username || ('User ' + u.telegram_id)}</span>
+                <span class="text-muted">total ${u.total_score} (best ${u.best_score}) · ${u.sessions} sesi</span>
+              </li>`,
+          )
+          .join('');
+        el.innerHTML = items;
+      } catch {
+        const el = document.getElementById('leaderboard');
+        if (el) el.textContent = 'Papan tidak tersedia.';
+      }
+    };
+    loadLeaderboard();
+  </script>
+</BaseLayout>
