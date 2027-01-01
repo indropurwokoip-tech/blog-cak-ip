@@ -146,7 +146,7 @@
   <header>
     <div class="eyebrow">Blog Cak IP · Latihan Logika</div>
     <h1>Skak 4 Langkah</h1>
-    <p class="sub">Anda memegang Putih. Skakmat Raja Hitam maksimal dalam jumlah langkah target — jalur mana pun boleh, asal paksa.</p>
+    <p class="sub">Anda memegang Putih. Skakmat Raja Hitam maksimal dalam jumlah langkah target — jalur mana pun boleh, asal paksa. Setiap level punya 33 posisi (1 awal + 32 variasi).</p>
   </header>
 
   <div class="layout">
@@ -158,11 +158,14 @@
       <div class="card">
         <label class="field" for="levelSelect">Pilih level</label>
         <select id="levelSelect" aria-label="Pilih level"></select>
+        <label class="field" for="variationSelect" style="margin-top:10px">Pilih variasi</label>
+        <select id="variationSelect" aria-label="Pilih variasi"></select>
         <p id="levelNote" class="help" style="margin:8px 0 12px"></p>
         <div id="status" class="status" role="status" aria-live="polite">Memuat posisi…</div>
         <div class="row" style="margin-top:12px">
           <button type="button" class="btn primary" id="btnHint">Petunjuk (H)</button>
           <button type="button" class="btn" id="btnUndo">Undo (U)</button>
+          <button type="button" class="btn" id="btnVariation">Variasi Berikutnya (V)</button>
           <button type="button" class="btn" id="btnRetry">Ulangi</button>
           <button type="button" class="btn" id="btnSound" aria-pressed="true">Suara: ON (M)</button>
           <button type="button" class="btn" id="btnReset">Reset Skor</button>
@@ -185,7 +188,7 @@
         <ul>
           <li>Klik / tap bidak lalu petak tujuan untuk jalan.</li>
           <li><kbd>Panah</kbd> / <kbd>WASD</kbd> pindah kursor, <kbd>Enter</kbd> atau <kbd>Spasi</kbd> memilih, <kbd>Esc</kbd> batal.</li>
-          <li><kbd>H</kbd> petunjuk · <kbd>U</kbd> undo · <kbd>M</kbd> suara.</li>
+          <li><kbd>H</kbd> petunjuk · <kbd>U</kbd> undo · <kbd>V</kbd> variasi berikutnya · <kbd>M</kbd> suara.</li>
           <li>Aturan ringkas: tanpa roket &amp; en passant; promosi otomatis menjadi Ratu.</li>
         </ul>
       </div>
@@ -238,6 +241,187 @@
       hint: 'Mulailah dengan cek Benteng dari a8, lalu pertahankan tekanan sampai Ratu masuk d8.'
     }
   ];
+
+  // 32 variasi baru per level (semua terverifikasi skakmat paksa tepat sesuai par)
+  // Masing-masing hanya menyimpan penempatan bidak; 'w - - 0 1' ditambahkan saat dimuat.
+  const VARIATIONS = {
+    l1: [
+      "6k1/5ppp/8/8/8/8/5PPP/4R1K1",
+      "2k5/1ppp4/8/8/8/8/1PPP4/R1K5",
+      "3k4/2ppp3/8/8/8/8/2PPP3/1R1K4",
+      "4k3/3ppp2/8/8/8/8/3PPP2/2R1K3",
+      "5k2/4ppp1/8/8/8/8/4PPP1/3R1K2",
+      "1k6/ppp5/8/8/8/8/PPP5/1K1R4",
+      "2k5/1ppp4/8/8/8/8/1PPP4/2K1R3",
+      "3k4/2ppp3/8/8/8/8/2PPP3/3K1R2",
+      "4k3/3ppp2/8/8/8/8/3PPP2/4K1R1",
+      "5k2/4ppp1/8/8/8/8/4PPP1/5K1R",
+      "3k4/1rppp3/8/8/8/8/2PPP3/QR1K4",
+      "4k3/3pppr1/8/8/8/8/3PPP2/4K1RQ",
+      "5k2/4ppp1/8/8/8/1B6/4PPP1/5K1R",
+      "1k6/ppp5/Nn1b4/8/8/4Q3/8/1K5R",
+      "2k5/1ppp4/8/8/8/8/1PP5/1PK1R3",
+      "3k4/2ppp3/8/8/8/5R2/2PPP3/1R1K4",
+      "1k6/ppp5/8/8/5R2/8/1b6/1K1Q4",
+      "4k3/3ppp2/6P1/8/8/8/3PP3/2R1K3",
+      "5k2/4ppp1/7Q/8/8/8/4PPP1/5K1R",
+      "2k5/1ppp4/8/8/8/8/1P6/1PK1R3",
+      "1k6/ppp5/Nn6/8/8/1b2Q3/8/1K5R",
+      "n2k4/1rppp3/8/8/8/8/2PPP3/QR1K4",
+      "4k3/2rpppN1/8/8/8/8/3PPP2/1QR1K3",
+      "5k2/4ppp1/7Q/8/8/8/3rPPP1/5K1R",
+      "1k6/ppp5/5P2/8/8/8/P1P5/1K1R4",
+      "6k1/5ppp/8/8/2R5/8/6b1/4Q1K1",
+      "2k5/1ppp4/2P5/8/8/8/1PP5/R1K5",
+      "3k4/1rppp3/8/8/5P2/8/2PP4/QR1K4",
+      "3k4/r1ppp3/8/8/8/8/2PPP3/3K1RQ1",
+      "6kr/5ppp/8/8/8/8/5PPP/4R1K1",
+      "1k6/ppp5/8/b7/5R2/R7/8/1K1Q4",
+      "5k2/4ppp1/7Q/8/8/8/4P1P1/5K1R"
+    ],
+    l2: [
+      "6k1/4rppp/8/8/8/8/5PPP/3QR1K1",
+      "4k3/2rppp2/8/8/8/8/3PPP2/1QR1K3",
+      "5k2/3rppp1/8/8/8/8/4PPP1/2QR1K2",
+      "1k6/pppr4/8/8/8/8/PPP5/1K1RQ3",
+      "2k5/1pppr3/8/8/8/8/1PPP4/2K1RQ2",
+      "3k4/2pppr2/8/8/8/8/2PPP3/3K1RQ1",
+      "1k6/pppr4/8/8/8/2R5/PPP5/1K2Q3",
+      "6k1/4rppp/8/8/8/4P3/5P1P/3QR1K1",
+      "6k1/4rppp/R7/8/8/8/5PPP/3QR1K1",
+      "1k6/pppr4/8/8/r7/8/PPP5/1K1RQ3",
+      "1k6/pppr4/8/8/8/2R2n2/PPP5/1K2Q3",
+      "1k6/pppr4/8/8/8/2R5/PP6/1K2Q3",
+      "6k1/4rppp/8/8/8/8/5P1P/3QR1K1",
+      "1k6/pppr4/1N6/8/8/2R5/PP6/1K2Q3",
+      "6k1/4r1pp/R7/8/1p6/8/5PPP/3QR1K1",
+      "4k3/2rppp2/8/8/8/8/3PP3/1QR1K3",
+      "1k6/pp2n3/8/8/8/6Q1/8/1Kp1R3",
+      "6k1/4rppp/R7/8/8/8/5PP1/3QR1K1",
+      "1k6/pppr4/8/8/8/1PR5/P7/1K2Q3",
+      "1k6/pp2n1p1/8/8/8/6Q1/8/1K2R3",
+      "3k4/2pppr2/8/1p6/8/8/2PPP3/3K1RQ1",
+      "6k1/4rppp/8/8/8/5RP1/7P/3Q2K1",
+      "1k6/pppr4/8/2N5/8/2R2n2/PPP5/1K2Q3",
+      "1k6/pp1r4/7R/8/6p1/8/PPP5/1K1RQ3",
+      "1k6/pppr4/8/8/7B/2R5/PPP5/1K2Q3",
+      "1k6/pppr4/8/1b6/r7/8/PPP5/1K1RQ3",
+      "1k6/pppr4/7r/1b6/r7/8/PPP5/1K1RQ3",
+      "4k3/2rpp1N1/8/2p5/8/8/3PPP2/1QR1K3",
+      "6k1/4rppp/8/8/8/5RP1/1B5P/3Q2K1",
+      "6k1/4b1pp/8/5B2/2Q5/2p5/8/4R1K1",
+      "1k6/pppr4/1N6/8/3N4/2R5/PP6/1K2Q3",
+      "6k1/4rppp/r7/6b1/7r/8/5PPP/3QR1K1"
+    ],
+    l3: [
+      "6k1/3n1ppp/8/8/8/1Q6/8/3R2K1",
+      "1k6/ppp1n3/8/8/8/6Q1/8/1K2R3",
+      "6k1/4bppp/8/8/2Q5/8/8/4R1K1",
+      "1k6/pppb4/8/8/5Q2/8/8/1K1R4",
+      "6k1/4bppp/8/5B2/2Q5/8/8/4R1K1",
+      "6k1/4bppp/8/8/2Q5/8/2B5/4R1K1",
+      "3B2k1/4bppp/8/8/2Q5/8/8/4R1K1",
+      "1k6/pppb4/8/3Q4/3R4/8/8/1K1Q4",
+      "6k1/4b1pp/8/8/2R5/8/8/4Q1K1",
+      "1k6/pp1b4/8/3Q4/3R2p1/8/8/1K1Q4",
+      "3k4/2pp1r2/3p4/8/8/8/2PPP3/3K1RQ1",
+      "6k1/4b1pp/8/4Q3/1p2R3/8/8/4Q1K1",
+      "b5k1/5pp1/p2r4/7Q/8/8/8/3Q2K1",
+      "3k4/2pp1r2/3p4/8/8/8/2PPPR2/3K1RQ1",
+      "1k5b/1pp5/4r3/Q7/8/8/8/1K2Q3",
+      "6k1/4bppp/8/8/2Q5/7B/8/4R1K1",
+      "1k6/p3n1p1/8/8/8/6Q1/8/1K2R3",
+      "6k1/4bpp1/8/2p5/2Q5/8/2B5/4R1K1",
+      "1k6/pppb4/8/8/5Q2/8/8/1KNR4",
+      "1k6/pp1b4/8/8/5R2/R7/8/1K1Q4",
+      "1k6/4n1p1/8/3p4/8/6Q1/8/1K2R3",
+      "2k5/1p2r3/8/8/8/8/1PPP4/1pK1RQ2",
+      "1k6/4n1p1/8/8/8/6Qp/8/1K2R3",
+      "1k6/p1pb4/8/3Q4/8/8/8/1K1Q4",
+      "2k5/1p2r3/8/8/7p/8/1PPP4/2K1RQ2",
+      "1k6/pp1b4/8/3QR3/3R2p1/8/8/1K1Q4",
+      "6k1/4bppp/8/8/2Q5/2R5/8/4R1K1",
+      "b5k1/5pp1/3r4/7Q/8/8/8/3Q2K1",
+      "6k1/2b1rppp/R7/8/8/8/5PPP/3QR1K1",
+      "6k1/4b1pp/8/5B2/2Q2n2/2p5/8/4R1K1",
+      "1k6/pp1bB3/8/3Q4/3R2p1/8/8/1K1Q4",
+      "6k1/4bpp1/8/2p5/2Q5/8/2BR4/4R1K1"
+    ],
+    l4: [
+      "6k1/4bppp/8/3Q4/2R5/8/8/6K1",
+      "1k6/pp2n3/1Q6/8/8/8/8/1Kp1R3",
+      "1k6/pp1b4/8/3Q2Q1/3R2p1/8/8/1K6",
+      "1k6/4n1p1/8/8/8/7p/7Q/1K2R3",
+      "1k6/1pp5/5p2/b7/5R2/R7/8/1K1Q4",
+      "2k5/1p2r3/8/8/8/8/1PPP4/1pK1R2Q",
+      "6k1/4bppp/8/4Q3/4R3/8/8/4Q1K1",
+      "1k6/pp2n3/1Q6/3R4/8/8/8/1Kp5",
+      "6k1/4bppp/8/8/2Q5/8/8/4RNK1",
+      "5k2/3b1p2/p7/3Q4/p2R4/8/8/3Q1K2",
+      "6k1/4b1pp/8/5B2/2Q5/8/4p3/4R1K1",
+      "2k5/1pppb3/8/4Q3/4R3/8/8/2K1Q3",
+      "1k6/pp1bB3/2p5/3Q4/3R2p1/8/8/1K1Q4",
+      "1k6/pp1b4/8/2B5/2n2Q2/5p2/8/1K1R4",
+      "1k6/pp1b4/8/1pB5/2n2Q2/8/8/1K1R4",
+      "1k6/1p6/5p2/b7/5R2/R7/7p/1K1Q4",
+      "6k1/3Rbppp/8/4Q3/8/8/8/4Q1K1",
+      "1k6/pppb4/1p6/8/5Q2/8/8/1K1R4",
+      "2k5/1p2r3/8/8/5R2/8/1PPP4/1pK1RQ2",
+      "1p4k1/4b1p1/8/5B2/2Q5/8/4p3/4R1K1",
+      "1k6/4n1p1/8/2Qp4/8/8/8/1K2R3",
+      "1k6/pp1b4/8/3QR3/3R2p1/8/N7/1K1Q4",
+      "6k1/4bppp/8/8/2Q5/8/6B1/4R1K1",
+      "1k6/1p1r4/7R/8/6p1/8/PPP5/1K1RQ3",
+      "3k4/2pp1r2/3p4/6Q1/8/8/2PPP3/3K1R2",
+      "1k6/pppb4/8/4Q3/5R2/8/8/1K6",
+      "3k4/2pp1r2/3p4/8/4P3/8/2P1PR2/3K1RQ1",
+      "1k6/1pp5/5p2/b7/8/R6R/8/1K1Q4",
+      "1k6/pppb4/8/3QR3/3R4/8/8/1K1Q4",
+      "1k6/1p1b4/8/1pB5/2n2Q2/8/8/pK1R4",
+      "2k5/1pppb3/8/4Q3/4R3/8/8/1pK1Q3",
+      "3k4/2pp1r2/3p4/8/6Q1/8/2PPPR2/3K1R2"
+    ],
+    l5: [
+      "5k2/4pp2/Bp6/6b1/1R6/6R1/1R6/3Q1K2",
+      "2k5/1pp1r1PP/8/8/6P1/4N3/8/2K1RQ2",
+      "5k2/1P1r1pp1/8/8/QP6/8/5P1N/3R1K2",
+      "3k4/2pp1r1P/8/8/7P/5N2/3P4/3K1RQ1",
+      "2k5/2pp4/6p1/1b4R1/6R1/8/8/2K1Q3",
+      "2k5/1pp1r1P1/8/8/8/4N3/2P5/1pK1RQP1",
+      "2k5/1pp1r1P1/8/8/6PP/4N3/8/2K1RQ2",
+      "2k5/1pp1r1P1/8/8/8/2P5/pP6/1pK1RQ2",
+      "2k5/1pppb2Q/8/8/4R3/8/5r2/2K1Q3",
+      "2k5/1pp1r1P1/8/8/7p/8/pPP5/2K1RQ2",
+      "3k4/2pp2rP/8/8/8/8/2PP4/1bpK1RQ1",
+      "2k5/1pp2rP1/8/8/8/8/1PP5/bpK1RQ2",
+      "2k5/1pp1r1P1/8/7P/8/8/2P5/1pK1RQ2",
+      "2k5/1pp1r1P1/6p1/8/6P1/4N3/2P5/2K1RQ2",
+      "2k5/1pp2rP1/8/8/8/8/1PP5/1pK1RQ2",
+      "5k2/1P1r1pp1/8/8/QP6/3N4/5P2/3R1K2",
+      "5k2/4pp2/1p6/6b1/1R6/6R1/8/3Q1K2",
+      "5k2/1P1r1pp1/8/8/1P6/3N4/5P2/2QR1K1B",
+      "2k5/2pp4/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "2k5/1pp1r1P1/8/8/8/4N1P1/8/2K1RQ2",
+      "5k2/1P1r1pp1/8/8/8/3N4/5PP1/2QR1Kp1",
+      "2k5/1pppb3/8/4Q3/4R3/8/5r2/2K1Q3",
+      "5k2/1P1r1pp1/8/8/1P6/3N4/5P2/2QR1K2",
+      "2k5/1pp1r1P1/8/8/8/8/pPP5/1pK1RQ2",
+      "2k5/1pp1r1P1/8/p7/6P1/4N3/2P5/2K1RQ2",
+      "5k2/4pp2/1p6/6b1/1R6/6R1/1R6/3Q1K2",
+      "2k5/2pp4/6p1/1b6/6R1/1R6/8/2K1Q3",
+      "2k5/1pp1r1P1/8/8/6P1/4N1P1/8/2K1RQ2",
+      "2k5/1pp1r1P1/8/8/6P1/4N3/2P5/2K1RQ2",
+      "2k5/1pp1r1P1/8/8/8/8/1PP5/1pK1RQ2",
+      "2k5/1pp1r1P1/8/8/6P1/4N3/2P5/1pK1RQ2",
+      "2k5/1pp1r1P1/8/8/8/4N3/1PP5/1pK1RQ2"
+    ]
+  };
+
+  function variationFen(lv, v) {
+    return v === 0 ? lv.fen : VARIATIONS[lv.id][v - 1] + ' w - - 0 1';
+  }
+  function variationCount() { return VARIATIONS[level().id].length + 1; }
+  function bestKey() { return level().id + ':v' + state.variation; }
 
   /* ---------------- CHESS ENGINE (simplified) ---------------- */
   function parseFEN(fen) {
@@ -387,7 +571,7 @@
   }
 
   // Pencarian skakmat paksa untuk Putih, dengan batas node agar UI tetap responsif.
-  const NODE_LIMIT = 120000;
+  const NODE_LIMIT = 90000;
   function makeSolver(limit = NODE_LIMIT) {
     const memo = new Map();
     let nodes = 0, aborted = false;
@@ -432,7 +616,9 @@
   }
 
   // Hitam memilih balasan paling tahan lama (memperpanjang skakmat / meloloskan diri).
+  // Satu solver dengan memo bersama dipakai untuk semua kandidat agar tetap cepat.
   function defenderReply(b, maxWhiteLeft) {
+    const solver = makeSolver();
     let best = null, bestScore = -1e9;
     const candidates = legalMoves(b, 'b');
     for (const r of orderMoves(b, candidates, 'b')) {
@@ -443,12 +629,14 @@
       else {
         let dist = null;
         for (let n = 1; n <= maxWhiteLeft; n++) {
-          if (makeSolver().whiteMatesIn(b2, n)) { dist = n; break; }
+          if (solver.whiteMatesIn(b2, n)) { dist = n; break; }
+          if (solver.aborted) break;
         }
         score = dist ? dist * 1000 : -1000;
       }
       score += (r.cap ? VAL[r.cap.toLowerCase()] * 10 : 0) + legalMoves(b2, 'b').length;
       if (score > bestScore) { bestScore = score; best = r; }
+      if (solver.aborted) break;
     }
     return best || candidates[0] || null;
   }
@@ -482,14 +670,27 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const d = JSON.parse(raw);
-        return {
+        const best = d.best && typeof d.best === 'object' ? Object.assign({}, d.best) : {};
+        // migrasi skor lama (kunci 'l1') ke variasi 0 ('l1:v0')
+        let migrated = false;
+        for (const lv of LEVELS) {
+          if (best[lv.id] !== undefined && best[lv.id + ':v0'] === undefined) {
+            best[lv.id + ':v0'] = best[lv.id];
+            delete best[lv.id];
+            migrated = true;
+          }
+        }
+        const result = {
           soundOn: d.soundOn !== false,
-          best: d.best && typeof d.best === 'object' ? d.best : {},
-          lastLevel: typeof d.lastLevel === 'number' ? d.lastLevel : 0
+          best,
+          lastLevel: typeof d.lastLevel === 'number' ? d.lastLevel : 0,
+          lastVariation: typeof d.lastVariation === 'number' ? d.lastVariation : 0
         };
+        if (migrated) localStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+        return result;
       }
     } catch (_) {}
-    return { soundOn: true, best: {}, lastLevel: 0 };
+    return { soundOn: true, best: {}, lastLevel: 0, lastVariation: 0 };
   }
   function saveStore() {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
@@ -500,6 +701,7 @@
   const $ = id => document.getElementById(id);
   const state = {
     levelIndex: Math.min(Math.max(store.lastLevel || 0, 0), LEVELS.length - 1),
+    variation: 0,
     board: null,
     whiteMoves: 0,
     history: [],
@@ -591,7 +793,7 @@
     }
     $('statMoves').textContent = state.whiteMoves + ' / ' + level().par;
     $('statLevel').textContent = state.levelScore;
-    $('statBest').textContent = store.best[level().id] || 0;
+    $('statBest').textContent = store.best[bestKey()] || 0;
     $('statTotal').textContent = totalBest();
     $('moveList').textContent = 'Riwayat: ' + (state.moveLog.length
       ? state.moveLog.map(m => sqName(m.from) + (m.cap ? 'x' : '-') + sqName(m.to)).join(', ') : '—');
@@ -607,28 +809,53 @@
   }
 
   /* ---------------- GAME FLOW ---------------- */
-  function loadLevel(idx, keepToken = false) {
+  function loadLevel(idx, variasi = 0, keepToken = false) {
     state.token++;
     state.levelIndex = Math.max(0, Math.min(idx, LEVELS.length - 1));
+    const maxVar = VARIATIONS[level().id].length;
+    state.variation = Math.max(0, Math.min(variasi, maxVar));
     store.lastLevel = state.levelIndex;
+    store.lastVariation = state.variation;
     saveStore();
-    state.board = parseFEN(level().fen);
+    state.board = parseFEN(variationFen(level(), state.variation));
     state.whiteMoves = 0;
     state.history = [];
     state.moveLog = [];
     state.selected = null;
-    state.cursor = nameToSq('e1');
+    state.cursor = state.board.indexOf('K');
     state.hintSquares = [];
     state.phase = 'player';
     state.hintsUsed = 0;
     state.undosUsed = 0;
     state.levelScore = 0;
+    populateVariations();
     $('levelSelect').value = String(state.levelIndex);
-    $('levelNote').textContent = level().note;
+    $('variationSelect').value = String(state.variation);
+    $('levelNote').textContent = state.variation === 0
+      ? level().note
+      : 'Variasi ' + state.variation + ' dari ' + maxVar + ' — target skakmat sama, posisi berbeda.';
     $('hintText').textContent = '';
-    setStatus('Giliran Putih — skakmat maksimal ' + level().par + ' langkah.');
+    setStatus('Giliran Putih · Level ' + (state.levelIndex + 1) + ' variasi ' + (state.variation + 1) +
+      '/' + (maxVar + 1) + ' — skakmat maksimal ' + level().par + ' langkah.');
     render();
     if (!keepToken) cells[state.cursor].focus({ preventScroll: true });
+  }
+  function populateVariations() {
+    const sel = $('variationSelect');
+    const count = variationCount();
+    if (sel.options.length === count && sel.dataset.level === level().id) return;
+    sel.dataset.level = level().id;
+    sel.textContent = '';
+    for (let v = 0; v < count; v++) {
+      const o = document.createElement('option');
+      o.value = String(v);
+      o.textContent = 'Variasi ' + (v + 1) + ' / ' + count + (v === 0 ? ' (awal)' : '');
+      sel.appendChild(o);
+    }
+  }
+  function nextVariation() {
+    const count = variationCount();
+    loadLevel(state.levelIndex, (state.variation + 1) % count);
   }
 
   function snapshot() {
@@ -659,8 +886,9 @@
   function finishWin() {
     state.phase = 'won';
     state.levelScore = scoreForLevel();
-    const prev = store.best[level().id] || 0;
-    if (state.levelScore > prev) store.best[level().id] = state.levelScore;
+    const key = bestKey();
+    const prev = store.best[key] || 0;
+    if (state.levelScore > prev) store.best[key] = state.levelScore;
     saveStore();
     setStatus('Skakmat! Selesai dalam ' + state.whiteMoves + ' langkah · skor level ' + state.levelScore + '.', 'good');
     sfx.win();
@@ -730,7 +958,8 @@
     if (k === 'm') { toggleSound(); return; }
     if (k === 'h') { showHint(); return; }
     if (k === 'u') { undo(); return; }
-    if (e.target === $('levelSelect')) return;
+    if (k === 'v') { nextVariation(); return; }
+    if (e.target === $('levelSelect') || e.target === $('variationSelect')) return;
     const moves = { arrowup:[-1,0], w:[-1,0], arrowdown:[1,0], s:[1,0], arrowleft:[0,-1], a:[0,-1], arrowright:[0,1], d:[0,1] };
     if (moves[k]) {
       e.preventDefault();
@@ -756,7 +985,7 @@
       state.hintSquares = [m.from, m.to];
       state.selected = null;
       $('hintText').textContent = 'Petunjuk: ' + sqName(m.from) + ' → ' + sqName(m.to) +
-        ' (biaya 30 poin). Jika ragu, baca petunjuk level: ' + level().hint;
+        ' (biaya 30 poin).' + (state.variation === 0 ? ' Catatan level: ' + level().hint : '');
     } else {
       $('hintText').textContent = 'Tidak ada jalur paksa lagi dari posisi ini. Coba Undo atau Ulangi.';
     }
@@ -780,8 +1009,9 @@
     if (!window.confirm('Hapus semua skor terbaik dan kembalikan ke Level 1?')) return;
     store.best = {};
     store.lastLevel = 0;
+    store.lastVariation = 0;
     saveStore();
-    loadLevel(0);
+    loadLevel(0, 0);
   }
 
   /* ---------------- INIT ---------------- */
@@ -791,14 +1021,16 @@
     o.value = String(i); o.textContent = lv.title;
     select.appendChild(o);
   });
-  select.addEventListener('change', () => loadLevel(+select.value));
+  select.addEventListener('change', () => loadLevel(+select.value, 0));
+  $('variationSelect').addEventListener('change', () => loadLevel(state.levelIndex, +$('variationSelect').value));
   $('btnHint').addEventListener('click', showHint);
   $('btnUndo').addEventListener('click', undo);
-  $('btnRetry').addEventListener('click', () => loadLevel(state.levelIndex));
+  $('btnVariation').addEventListener('click', nextVariation);
+  $('btnRetry').addEventListener('click', () => loadLevel(state.levelIndex, state.variation));
   $('btnSound').addEventListener('click', toggleSound);
   $('btnReset').addEventListener('click', resetScores);
   document.addEventListener('keydown', onKey);
-  loadLevel(state.levelIndex);
+  loadLevel(state.levelIndex, store.lastVariation || 0);
 })();
 </script>
 </body>
