@@ -72,13 +72,13 @@
     text-shadow: 0 1px 2px rgba(0,0,0,.25);
   }
   .sq .piece.white {
-    color: #3e1f0b;
+    color: #FFFFFF;
     text-shadow:
-      1px 0 0 #f7efe4, -1px 0 0 #f7efe4,
-      0 1px 0 #f7efe4, 0 -1px 0 #f7efe4,
-      1px 1px 0 #f7efe4, 1px -1px 0 #f7efe4,
-      -1px 1px 0 #f7efe4, -1px -1px 0 #f7efe4,
-      0 2px 3px rgba(0, 0, 0, .35);
+      1px 0 0 #1c1712, -1px 0 0 #1c1712,
+      0 1px 0 #1c1712, 0 -1px 0 #1c1712,
+      1px 1px 0 #1c1712, 1px -1px 0 #1c1712,
+      -1px 1px 0 #1c1712, -1px -1px 0 #1c1712,
+      0 2px 3px rgba(0, 0, 0, .45);
   }
   .sq .piece.black {
     color: #1b1815;
@@ -777,8 +777,7 @@
       if (checkActive && checkKing === i) cls.push('check');
       if (state.hintSquares.includes(i)) cls.push('hint');
       el.className = cls.join(' ');
-      const old = el.querySelector('.piece, .dot, .ring');
-      if (old) old.remove();
+      el.querySelectorAll('.piece, .dot, .ring').forEach(node => node.remove());
       if (p) {
         const span = document.createElement('span');
         span.className = 'piece ' + (sideOf(p) === 'w' ? 'white' : 'black');
