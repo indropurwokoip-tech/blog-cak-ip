@@ -1,0 +1,801 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Latihan logika catur: skakmat maksimal 4 langkah, ringan dan interaktif untuk pembaca Blog Cak IP.">
+<title>Skak 4 Langkah — Blog Cak IP</title>
+<style>
+  :root {
+    --bg: #f6f2ea;
+    --surface: #fffdf9;
+    --ink: #24211d;
+    --muted: #6d655b;
+    --accent: #a85623;
+    --accent-soft: #f3e3d4;
+    --good: #2c7a4b;
+    --bad: #b23a32;
+    --line: #e2d9cc;
+    --sq-light: #eee5d6;
+    --sq-dark: #b39774;
+    --focus: #1e5fb3;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    padding: 20px 14px 40px;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  header { margin-bottom: 18px; }
+  .eyebrow {
+    font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700;
+  }
+  h1 { margin: 2px 0 4px; font-size: clamp(1.5rem, 4vw, 2.1rem); line-height: 1.2; }
+  .sub { margin: 0; color: var(--muted); font-size: .95rem; }
+  .layout { display: grid; grid-template-columns: minmax(280px, 520px) 1fr; gap: 22px; align-items: start; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 16px;
+    box-shadow: 0 2px 10px rgba(36,33,29,.05);
+  }
+  .board-frame { padding: 10px; }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(8, minmax(0, 1fr));
+    width: 100%; aspect-ratio: 1; container-type: inline-size;
+    border: 2px solid #5d4c3b; border-radius: 4px;
+    overflow: hidden; touch-action: manipulation;
+  }
+  .sq {
+    position: relative; border: 0; padding: 0; margin: 0;
+    min-width: 0; min-height: 0; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font: normal 1px/1 "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols 2", "DejaVu Sans", serif;
+    cursor: pointer; background: var(--sq-light); color: #171512;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sq.dark { background: var(--sq-dark); }
+  .sq .piece {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-size: clamp(24px, 6.2vw, 46px);
+    font-size: 9.5cqw; line-height: 1;
+    pointer-events: none; user-select: none;
+    text-shadow: 0 1px 2px rgba(0,0,0,.25);
+  }
+  .sq .piece.white {
+    color: #fffef9;
+    text-shadow: 0 0 1px #2b241c, 0 1px 1px #2b241c, 0 -1px 1px #2b241c,
+                 1px 0 1px #2b241c, -1px 0 1px #2b241c, 0 2px 3px rgba(0,0,0,.35);
+  }
+  .sq .piece.black {
+    color: #1b1815;
+    text-shadow: 0 1px 1px rgba(255,255,255,.35), 0 2px 3px rgba(0,0,0,.25);
+  }
+  .coord { position: absolute; font: 600 10px/1 system-ui, sans-serif; pointer-events: none; opacity: .7; }
+  .coord.file { bottom: 2px; right: 3px; }
+  .coord.rank { top: 2px; left: 3px; }
+  .sq.light .coord { color: #6a4f36; }
+  .sq.dark .coord { color: #f6ecdc; }
+  .sq.last { box-shadow: inset 0 0 0 100px rgba(247, 200, 92, .28); }
+  .sq.selected { box-shadow: inset 0 0 0 4px var(--accent); }
+  .sq.hint { box-shadow: inset 0 0 0 4px var(--focus); animation: pulse 1s ease-in-out 2; }
+  .sq.check { box-shadow: inset 0 0 0 100px rgba(196, 48, 43, .42); }
+  .sq:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 2; }
+  .sq.cursor::after {
+    content: ""; position: absolute; inset: 2px; border: 2px dashed var(--focus);
+    border-radius: 3px; pointer-events: none;
+  }
+  .sq .dot {
+    position: absolute; width: 26%; height: 26%; border-radius: 50%;
+    background: rgba(32, 32, 32, .32); pointer-events: none;
+  }
+  .sq .ring {
+    position: absolute; inset: 6%; border: 5px solid rgba(32, 32, 32, .35);
+    border-radius: 50%; pointer-events: none;
+  }
+  @keyframes pulse { 50% { box-shadow: inset 0 0 0 4px #64a5ff; } }
+  @media (prefers-reduced-motion: reduce) { .sq.hint { animation: none; } }
+
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .status {
+    font-weight: 600; min-height: 2.8em; padding: 10px 12px;
+    border-radius: 10px; background: var(--accent-soft); color: #6b3514;
+  }
+  .status.good { background: #e2f2e8; color: #1c5c38; }
+  .status.bad { background: #fbe6e4; color: #8d2b24; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  button.btn, select {
+    font: inherit; font-size: .9rem; padding: 8px 12px; border-radius: 9px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  button.btn:hover, select:hover { border-color: var(--accent); }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+  button.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.btn:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+  label.field { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--muted); font-weight: 600; width: 100%; }
+  select { width: 100%; }
+  .meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .stat span { display: block; font-size: .75rem; color: var(--muted); }
+  .stat strong { font-size: 1.15rem; }
+  .hint-box { font-size: .9rem; color: var(--ink); min-height: 1.5em; }
+  .moves { font: .86rem/1.6 ui-monospace, Consolas, monospace; color: var(--muted); word-break: break-word; }
+  .help { font-size: .86rem; color: var(--muted); }
+  .help kbd {
+    font: inherit; font-size: .8rem; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 4px; padding: 0 4px;
+  }
+  .help ul { margin: 6px 0 0; padding-left: 18px; }
+  .foot { margin-top: 18px; font-size: .8rem; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Blog Cak IP · Latihan Logika</div>
+    <h1>Skak 4 Langkah</h1>
+    <p class="sub">Anda memegang Putih. Skakmat Raja Hitam maksimal dalam jumlah langkah target — jalur mana pun boleh, asal paksa.</p>
+  </header>
+
+  <div class="layout">
+    <div class="card board-frame">
+      <div id="board" class="board" role="grid" aria-label="Papan catur 8 kali 8"></div>
+    </div>
+
+    <div class="side">
+      <div class="card">
+        <label class="field" for="levelSelect">Pilih level</label>
+        <select id="levelSelect" aria-label="Pilih level"></select>
+        <p id="levelNote" class="help" style="margin:8px 0 12px"></p>
+        <div id="status" class="status" role="status" aria-live="polite">Memuat posisi…</div>
+        <div class="row" style="margin-top:12px">
+          <button type="button" class="btn primary" id="btnHint">Petunjuk (H)</button>
+          <button type="button" class="btn" id="btnUndo">Undo (U)</button>
+          <button type="button" class="btn" id="btnRetry">Ulangi</button>
+          <button type="button" class="btn" id="btnSound" aria-pressed="true">Suara: ON (M)</button>
+          <button type="button" class="btn" id="btnReset">Reset Skor</button>
+        </div>
+        <p id="hintText" class="hint-box" style="margin:10px 0 0" aria-live="polite"></p>
+      </div>
+
+      <div class="card">
+        <div class="meta">
+          <div class="stat"><span>Langkah Putih</span><strong id="statMoves">0 / 1</strong></div>
+          <div class="stat"><span>Skor Terbaik</span><strong id="statBest">0</strong></div>
+          <div class="stat"><span>Skor Level Ini</span><strong id="statLevel">0</strong></div>
+          <div class="stat"><span>Total Terbaik</span><strong id="statTotal">0</strong></div>
+        </div>
+        <p class="moves" id="moveList" style="margin:10px 0 0">Riwayat: —</p>
+      </div>
+
+      <div class="card help">
+        <strong>Kontrol</strong>
+        <ul>
+          <li>Klik / tap bidak lalu petak tujuan untuk jalan.</li>
+          <li><kbd>Panah</kbd> / <kbd>WASD</kbd> pindah kursor, <kbd>Enter</kbd> atau <kbd>Spasi</kbd> memilih, <kbd>Esc</kbd> batal.</li>
+          <li><kbd>H</kbd> petunjuk · <kbd>U</kbd> undo · <kbd>M</kbd> suara.</li>
+          <li>Aturan ringkas: tanpa roket &amp; en passant; promosi otomatis menjadi Ratu.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <p class="foot">Disimpan di browser Anda (localStorage). Tanpa server, tanpa iklan.</p>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ---------------- CONFIG & LEVEL BANK ---------------- */
+  const STORAGE_KEY = 'cakip.mate4.v1';
+  const FILES = 'abcdefgh';
+  const GLYPH = { P:'♙', N:'♘', B:'♗', R:'♖', Q:'♕', K:'♔', p:'♟', n:'♞', b:'♝', r:'♜', q:'♛', k:'♚' };
+  const NAME  = { P:'Pion', N:'Kuda', B:'Gajah', R:'Benteng', Q:'Ratu', K:'Raja' };
+  const VAL   = { p:1, n:3, b:3, r:5, q:9, k:100 };
+
+  // Semua posisi telah diverifikasi solver: skakmat paksa tepat sesuai par.
+  const LEVELS = [
+    {
+      id: 'l1', title: '1 · Baris Belakang', par: 1,
+      fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',
+      note: 'Raja Hitam terkurung oleh pawn-nya sendiri. Cari satu langkah mematikan.',
+      hint: 'Benteng Putih bisa mencapai baris-8 sekaligus. Perhatikan e8.'
+    },
+    {
+      id: 'l2', title: '2 · Alihkan Penjaga', par: 2,
+      fen: '6k1/4rppp/8/8/8/8/5PPP/3QR1K1 w - - 0 1',
+      note: 'Benteng Hitam menjaga baris-8. Paksa ia meninggalkan jagaannya.',
+      hint: 'Tawarkan Benteng Putih di d8 agar Benteng Hitam teralihkan, lalu Ratu menyelesaikan di baris-8.'
+    },
+    {
+      id: 'l3', title: '3 · Buka Pintu f7', par: 3,
+      fen: '6k1/3n1ppp/8/8/8/1Q6/8/3R2K1 w - - 0 1',
+      note: 'Pawn f7 adalah kunci pertahanan. Kuda Hitam juga perlu disingkirkan.',
+      hint: 'Tangkaplah Kuda di d7 terlebih dahulu, lalu serang f7 dengan Ratu.'
+    },
+    {
+      id: 'l4', title: '4 · Gajah di jalur e', par: 3,
+      fen: '6k1/4bppp/8/8/2Q5/8/8/4R1K1 w - - 0 1',
+      note: 'Motif serupa, tapi kini Gajah Hitam menghalangi Benteng di baris-e.',
+      hint: 'Tangkaplah Gajah di e7 dengan Benteng, lalu arahkan Ratu ke f7.'
+    },
+    {
+      id: 'l5', title: '5 · Pengorbanan Beruntun', par: 4,
+      fen: '6k1/5ppp/4b1n1/8/8/3Q4/8/R5K1 w - - 0 1',
+      note: 'Empat langkah penuh: tiga pengorbanan beruntun membuka baris-8.',
+      hint: 'Mulailah dengan cek Benteng dari a8, lalu pertahankan tekanan sampai Ratu masuk d8.'
+    }
+  ];
+
+  /* ---------------- CHESS ENGINE (simplified) ---------------- */
+  function parseFEN(fen) {
+    const b = new Array(64).fill(null);
+    fen.trim().split(/\s+/)[0].split('/').forEach((row, r) => {
+      let f = 0;
+      for (const ch of row) {
+        if (ch >= '1' && ch <= '8') f += +ch;
+        else b[r * 8 + f++] = ch;
+      }
+    });
+    return b;
+  }
+  const sqName = s => FILES[s % 8] + (8 - Math.floor(s / 8));
+  const nameToSq = n => (8 - +n[1]) * 8 + FILES.indexOf(n[0]);
+  const sideOf = p => (p === p.toUpperCase() ? 'w' : 'b');
+
+  function pseudoMoves(b, side) {
+    const out = [];
+    const add = (from, to, promo = null) => out.push({ from, to, promo, cap: b[to] });
+    for (let s = 0; s < 64; s++) {
+      const p = b[s];
+      if (!p || sideOf(p) !== side) continue;
+      const t = p.toUpperCase(), r = Math.floor(s / 8), f = s % 8;
+      const own = q => b[q] && sideOf(b[q]) === side;
+      const enemy = q => b[q] && sideOf(b[q]) !== side;
+      if (t === 'P') {
+        const dir = side === 'w' ? -1 : 1;
+        const start = side === 'w' ? 6 : 1;
+        const promoRank = side === 'w' ? 0 : 7;
+        const nr = r + dir;
+        if (nr >= 0 && nr < 8) {
+          const one = nr * 8 + f, promo = nr === promoRank ? (side === 'w' ? 'Q' : 'q') : null;
+          if (!b[one]) {
+            add(s, one, promo);
+            const two = (r + 2 * dir) * 8 + f;
+            if (r === start && !b[two]) add(s, two);
+          }
+          for (const df of [-1, 1]) {
+            const nf = f + df;
+            if (nf >= 0 && nf < 8 && enemy(nr * 8 + nf)) add(s, nr * 8 + nf, promo);
+          }
+        }
+      } else if (t === 'N' || t === 'K') {
+        const offs = t === 'N'
+          ? [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+          : [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        for (const [dr, df] of offs) {
+          const nr = r + dr, nf = f + df;
+          if (nr >= 0 && nr < 8 && nf >= 0 && nf < 8) {
+            const q = nr * 8 + nf;
+            if (!own(q)) add(s, q);
+          }
+        }
+      } else {
+        const dirs = [];
+        if (t === 'B' || t === 'Q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        if (t === 'R' || t === 'Q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        for (const [dr, df] of dirs) {
+          let nr = r + dr, nf = f + df;
+          while (nr >= 0 && nr < 8 && nf >= 0 && nf < 8) {
+            const q = nr * 8 + nf;
+            if (own(q)) break;
+            add(s, q);
+            if (b[q]) break;
+            nr += dr; nf += df;
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  function applyMove(b, m) {
+    const n = b.slice();
+    n[m.to] = m.promo || n[m.from];
+    n[m.from] = null;
+    return n;
+  }
+  function boardKey(b, turn) {
+    let s = turn + '|';
+    for (let i = 0; i < 64; i++) s += b[i] || '.';
+    return s;
+  }
+  function isAttacked(b, sq, by) {
+    const r = Math.floor(sq / 8), f = sq % 8;
+    const pr = by === 'w' ? r + 1 : r - 1;
+    if (pr >= 0 && pr < 8) {
+      const pawn = by === 'w' ? 'P' : 'p';
+      for (const df of [-1, 1]) {
+        const nf = f + df;
+        if (nf >= 0 && nf < 8 && b[pr * 8 + nf] === pawn) return true;
+      }
+    }
+    const knight = by === 'w' ? 'N' : 'n';
+    for (const [dr, df] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+      const nr = r + dr, nf = f + df;
+      if (nr >= 0 && nr < 8 && nf >= 0 && nf < 8 && b[nr * 8 + nf] === knight) return true;
+    }
+    const king = by === 'w' ? 'K' : 'k';
+    for (let dr = -1; dr <= 1; dr++) for (let df = -1; df <= 1; df++) {
+      if (!dr && !df) continue;
+      const nr = r + dr, nf = f + df;
+      if (nr >= 0 && nr < 8 && nf >= 0 && nf < 8 && b[nr * 8 + nf] === king) return true;
+    }
+    const rays = [
+      [[[-1,-1],[-1,1],[1,-1],[1,1]], by === 'w' ? ['B','Q'] : ['b','q']],
+      [[[-1,0],[1,0],[0,-1],[0,1]], by === 'w' ? ['R','Q'] : ['r','q']]
+    ];
+    for (const [dirs, types] of rays) {
+      for (const [dr, df] of dirs) {
+        let nr = r + dr, nf = f + df;
+        while (nr >= 0 && nr < 8 && nf >= 0 && nf < 8) {
+          const p = b[nr * 8 + nf];
+          if (p) { if (types.includes(p)) return true; break; }
+          nr += dr; nf += df;
+        }
+      }
+    }
+    return false;
+  }
+  function inCheck(b, side) {
+    const k = b.indexOf(side === 'w' ? 'K' : 'k');
+    return k >= 0 && isAttacked(b, k, side === 'w' ? 'b' : 'w');
+  }
+  function legalMoves(b, side) {
+    const res = [];
+    for (const m of pseudoMoves(b, side)) {
+      if (!inCheck(applyMove(b, m), side)) res.push(m);
+    }
+    return res;
+  }
+  function status(b, side) {
+    const moves = legalMoves(b, side);
+    if (!moves.length) return inCheck(b, side) ? 'mate' : 'stalemate';
+    return inCheck(b, side) ? 'check' : 'normal';
+  }
+  function orderMoves(b, moves, side) {
+    const score = m => {
+      let s = 0;
+      if (m.cap) s += 10 + VAL[m.cap.toLowerCase()] - VAL[(b[m.from] || 'p').toLowerCase()] * 0.1;
+      if (m.promo) s += 9;
+      if (inCheck(applyMove(b, m), side === 'w' ? 'b' : 'w')) s += 20;
+      return s;
+    };
+    return moves.slice().sort((a, c) => score(c) - score(a));
+  }
+
+  // Pencarian skakmat paksa untuk Putih, dengan batas node agar UI tetap responsif.
+  const NODE_LIMIT = 120000;
+  function makeSolver(limit = NODE_LIMIT) {
+    const memo = new Map();
+    let nodes = 0, aborted = false;
+    function whiteMatesIn(b, n) {
+      if (n <= 0) return false;
+      if (aborted) return false;
+      if (++nodes > limit) { aborted = true; return false; }
+      const key = boardKey(b, 'w') + '|' + n;
+      if (memo.has(key)) return memo.get(key);
+      let ok = false;
+      for (const m of orderMoves(b, legalMoves(b, 'w'), 'w')) {
+        const b2 = applyMove(b, m);
+        const st = status(b2, 'b');
+        if (st === 'mate') { ok = true; break; }
+        if (st === 'stalemate' || n === 1) continue;
+        let escaped = false;
+        for (const r of orderMoves(b2, legalMoves(b2, 'b'), 'b')) {
+          if (!whiteMatesIn(applyMove(b2, r), n - 1)) { escaped = true; break; }
+        }
+        if (!escaped && !aborted) { ok = true; break; }
+        if (aborted) break;
+      }
+      memo.set(key, ok);
+      return ok;
+    }
+    function whiteWinningMove(b, n) {
+      for (const m of orderMoves(b, legalMoves(b, 'w'), 'w')) {
+        const b2 = applyMove(b, m);
+        const st = status(b2, 'b');
+        if (st === 'mate') return m;
+        if (st === 'stalemate' || n === 1) continue;
+        let allLose = true;
+        for (const r of legalMoves(b2, 'b')) {
+          if (!whiteMatesIn(applyMove(b2, r), n - 1)) { allLose = false; break; }
+        }
+        if (allLose && !aborted) return m;
+        if (aborted) break;
+      }
+      return null;
+    }
+    return { whiteMatesIn, whiteWinningMove, get aborted() { return aborted; } };
+  }
+
+  // Hitam memilih balasan paling tahan lama (memperpanjang skakmat / meloloskan diri).
+  function defenderReply(b, maxWhiteLeft) {
+    let best = null, bestScore = -1e9;
+    const candidates = legalMoves(b, 'b');
+    for (const r of orderMoves(b, candidates, 'b')) {
+      const b2 = applyMove(b, r);
+      const st = status(b2, 'w');
+      let score = 0;
+      if (st === 'mate') score = 1e6;
+      else {
+        let dist = null;
+        for (let n = 1; n <= maxWhiteLeft; n++) {
+          if (makeSolver().whiteMatesIn(b2, n)) { dist = n; break; }
+        }
+        score = dist ? dist * 1000 : -1000;
+      }
+      score += (r.cap ? VAL[r.cap.toLowerCase()] * 10 : 0) + legalMoves(b2, 'b').length;
+      if (score > bestScore) { bestScore = score; best = r; }
+    }
+    return best || candidates[0] || null;
+  }
+
+  /* ---------------- AUDIO (Web Audio API) ---------------- */
+  let audioCtx = null;
+  function tone(freq, dur, type = 'sine', gainVal = 0.06) {
+    if (!state.soundOn) return;
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq;
+      g.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (_) { /* audio opsional */ }
+  }
+  const sfx = {
+    move: () => tone(320, 0.08),
+    capture: () => { tone(220, 0.1, 'triangle'); tone(330, 0.09, 'triangle'); },
+    check: () => tone(520, 0.14, 'square', 0.04),
+    win: () => { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle'), i * 90)); },
+    fail: () => { [300, 220].forEach((f, i) => setTimeout(() => tone(f, 0.18, 'sawtooth', 0.04), i * 110)); }
+  };
+
+  /* ---------------- STORAGE ---------------- */
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const d = JSON.parse(raw);
+        return {
+          soundOn: d.soundOn !== false,
+          best: d.best && typeof d.best === 'object' ? d.best : {},
+          lastLevel: typeof d.lastLevel === 'number' ? d.lastLevel : 0
+        };
+      }
+    } catch (_) {}
+    return { soundOn: true, best: {}, lastLevel: 0 };
+  }
+  function saveStore() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch (_) {}
+  }
+  const store = loadStore();
+
+  /* ---------------- STATE ---------------- */
+  const $ = id => document.getElementById(id);
+  const state = {
+    levelIndex: Math.min(Math.max(store.lastLevel || 0, 0), LEVELS.length - 1),
+    board: null,
+    whiteMoves: 0,
+    history: [],
+    moveLog: [],
+    selected: null,
+    cursor: nameToSq('e1'),
+    hintSquares: [],
+    phase: 'player', // player | thinking | won | lost
+    hintsUsed: 0,
+    undosUsed: 0,
+    levelScore: 0,
+    token: 0
+  };
+
+  function level() { return LEVELS[state.levelIndex]; }
+  function scoreForLevel() {
+    const par = level().par, used = state.whiteMoves;
+    if (state.phase !== 'won') return 0;
+    return Math.max(20, 100 * par + Math.max(0, par - used) * 40 - state.hintsUsed * 30 - state.undosUsed * 20);
+  }
+  function totalBest() {
+    return Object.values(store.best).reduce((a, b) => a + (Number(b) || 0), 0);
+  }
+
+  /* ---------------- RENDER ---------------- */
+  const boardEl = $('board');
+  const cells = [];
+  for (let i = 0; i < 64; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sq' + ((Math.floor(i / 8) + i % 8) % 2 ? ' dark' : ' light');
+    btn.dataset.sq = i;
+    btn.setAttribute('role', 'gridcell');
+    const r = Math.floor(i / 8), f = i % 8;
+    if (f === 0) {
+      const c = document.createElement('span');
+      c.className = 'coord rank'; c.textContent = 8 - r;
+      btn.appendChild(c);
+    }
+    if (r === 7) {
+      const c = document.createElement('span');
+      c.className = 'coord file'; c.textContent = FILES[f];
+      btn.appendChild(c);
+    }
+    btn.addEventListener('click', () => onSquareClick(i));
+    boardEl.appendChild(btn);
+    cells.push(btn);
+  }
+
+  function selectedLegalTargets() {
+    if (state.phase !== 'player' || state.selected === null) return [];
+    return legalMoves(state.board, 'w').filter(m => m.from === state.selected);
+  }
+  function render() {
+    const b = state.board;
+    const targets = selectedLegalTargets();
+    const last = state.moveLog.length ? state.moveLog[state.moveLog.length - 1] : null;
+    const checkKing = inCheck(b, 'w') ? b.indexOf('K') : b.indexOf('k');
+    const checkActive = inCheck(b, 'w') || inCheck(b, 'b');
+    for (let i = 0; i < 64; i++) {
+      const el = cells[i], p = b[i];
+      const r = Math.floor(i / 8), f = i % 8;
+      const coord = FILES[f] + (8 - r);
+      const pieceName = p ? (sideOf(p) === 'w' ? 'Putih ' : 'Hitam ') + NAME[p.toUpperCase()] : 'kosong';
+      el.setAttribute('aria-label', coord + ': ' + pieceName);
+      el.setAttribute('aria-selected', String(state.selected === i));
+      el.tabIndex = state.cursor === i ? 0 : -1;
+      const cls = ['sq', (r + f) % 2 ? 'dark' : 'light'];
+      if (last && (last.from === i || last.to === i)) cls.push('last');
+      if (state.selected === i) cls.push('selected');
+      if (state.cursor === i) cls.push('cursor');
+      if (checkActive && checkKing === i) cls.push('check');
+      if (state.hintSquares.includes(i)) cls.push('hint');
+      el.className = cls.join(' ');
+      const old = el.querySelector('.piece, .dot, .ring');
+      if (old) old.remove();
+      if (p) {
+        const span = document.createElement('span');
+        span.className = 'piece ' + (sideOf(p) === 'w' ? 'white' : 'black');
+        span.textContent = GLYPH[p];
+        el.appendChild(span);
+      }
+      const tm = targets.find(m => m.to === i);
+      if (tm) {
+        const mark = document.createElement('span');
+        mark.className = tm.cap || tm.promo ? 'ring' : 'dot';
+        el.appendChild(mark);
+      }
+    }
+    $('statMoves').textContent = state.whiteMoves + ' / ' + level().par;
+    $('statLevel').textContent = state.levelScore;
+    $('statBest').textContent = store.best[level().id] || 0;
+    $('statTotal').textContent = totalBest();
+    $('moveList').textContent = 'Riwayat: ' + (state.moveLog.length
+      ? state.moveLog.map(m => sqName(m.from) + (m.cap ? 'x' : '-') + sqName(m.to)).join(', ') : '—');
+    $('btnUndo').disabled = !state.history.length || state.phase === 'thinking';
+    $('btnHint').disabled = state.phase !== 'player';
+    $('btnSound').textContent = 'Suara: ' + (store.soundOn ? 'ON' : 'OFF') + ' (M)';
+    $('btnSound').setAttribute('aria-pressed', String(store.soundOn));
+  }
+  function setStatus(text, kind = '') {
+    const el = $('status');
+    el.textContent = text;
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+
+  /* ---------------- GAME FLOW ---------------- */
+  function loadLevel(idx, keepToken = false) {
+    state.token++;
+    state.levelIndex = Math.max(0, Math.min(idx, LEVELS.length - 1));
+    store.lastLevel = state.levelIndex;
+    saveStore();
+    state.board = parseFEN(level().fen);
+    state.whiteMoves = 0;
+    state.history = [];
+    state.moveLog = [];
+    state.selected = null;
+    state.cursor = nameToSq('e1');
+    state.hintSquares = [];
+    state.phase = 'player';
+    state.hintsUsed = 0;
+    state.undosUsed = 0;
+    state.levelScore = 0;
+    $('levelSelect').value = String(state.levelIndex);
+    $('levelNote').textContent = level().note;
+    $('hintText').textContent = '';
+    setStatus('Giliran Putih — skakmat maksimal ' + level().par + ' langkah.');
+    render();
+    if (!keepToken) cells[state.cursor].focus({ preventScroll: true });
+  }
+
+  function snapshot() {
+    return {
+      board: state.board.slice(), whiteMoves: state.whiteMoves,
+      moveLog: state.moveLog.slice(), hintsUsed: state.hintsUsed,
+      undosUsed: state.undosUsed, phase: state.phase
+    };
+  }
+  function restore(snap) {
+    state.board = snap.board.slice();
+    state.whiteMoves = snap.whiteMoves;
+    state.moveLog = snap.moveLog.slice();
+    state.hintsUsed = snap.hintsUsed;
+    state.undosUsed = snap.undosUsed;
+    state.phase = 'player';
+    state.selected = null;
+    state.hintSquares = [];
+  }
+
+  function finishFail(reason) {
+    state.phase = 'lost';
+    state.levelScore = 0;
+    setStatus(reason + ' Tekan Undo atau Ulangi.', 'bad');
+    sfx.fail();
+    render();
+  }
+  function finishWin() {
+    state.phase = 'won';
+    state.levelScore = scoreForLevel();
+    const prev = store.best[level().id] || 0;
+    if (state.levelScore > prev) store.best[level().id] = state.levelScore;
+    saveStore();
+    setStatus('Skakmat! Selesai dalam ' + state.whiteMoves + ' langkah · skor level ' + state.levelScore + '.', 'good');
+    sfx.win();
+    render();
+  }
+
+  function playWhite(m) {
+    state.history.push(snapshot());
+    state.board = applyMove(state.board, m);
+    state.whiteMoves++;
+    state.moveLog.push(m);
+    state.selected = null;
+    state.hintSquares = [];
+    state.cursor = m.to;
+    const st = status(state.board, 'b');
+    if (st === 'mate') { finishWin(); return; }
+    if (st === 'stalemate') { finishFail('Stalemate — Raja Hitam tidak skak tapi tak bisa jalan.'); return; }
+    sfx.check();
+    state.phase = 'thinking';
+    setStatus('Putih: ' + sqName(m.from) + ' → ' + sqName(m.to) + '. Hitam sedang mencari pertahanan…');
+    render();
+    const token = state.token;
+    setTimeout(() => {
+      if (token !== state.token || state.phase !== 'thinking') return;
+      const remaining = level().par - state.whiteMoves;
+      const reply = defenderReply(state.board, remaining);
+      if (reply) {
+        state.board = applyMove(state.board, reply);
+        state.moveLog.push(reply);
+        state.cursor = reply.to;
+        if (reply.cap) sfx.capture(); else sfx.move();
+      }
+      const after = status(state.board, 'w');
+      if (after === 'mate') { finishFail('Raja Putih kena skakmat.'); return; }
+      if (after === 'stalemate') { finishFail('Stalemate.'); return; }
+      if (remaining <= 0) { finishFail('Batas ' + level().par + ' langkah habis tanpa skakmat.'); return; }
+      const checker = makeSolver();
+      if (!checker.whiteMatesIn(state.board, remaining) && !checker.aborted) {
+        finishFail('Jalur skakmat paksa hilang setelah balasan Hitam.');
+        return;
+      }
+      state.phase = 'player';
+      const chk = inCheck(state.board, 'w') ? ' Skak pada Raja Putih!' : '';
+      setStatus('Giliran Putih · sisa ' + remaining + ' langkah.' + chk);
+      render();
+    }, 220);
+  }
+
+  function onSquareClick(i) {
+    if (state.phase !== 'player') return;
+    state.cursor = i;
+    const p = state.board[i];
+    if (state.selected !== null) {
+      const m = selectedLegalTargets().find(x => x.to === i);
+      if (m) { playWhite(m); return; }
+    }
+    if (p && sideOf(p) === 'w') {
+      state.selected = state.selected === i ? null : i;
+      state.hintSquares = [];
+    } else {
+      state.selected = null;
+    }
+    render();
+  }
+  function onKey(e) {
+    const k = e.key.toLowerCase();
+    if (k === 'm') { toggleSound(); return; }
+    if (k === 'h') { showHint(); return; }
+    if (k === 'u') { undo(); return; }
+    if (e.target === $('levelSelect')) return;
+    const moves = { arrowup:[-1,0], w:[-1,0], arrowdown:[1,0], s:[1,0], arrowleft:[0,-1], a:[0,-1], arrowright:[0,1], d:[0,1] };
+    if (moves[k]) {
+      e.preventDefault();
+      const [dr, df] = moves[k], r = Math.floor(state.cursor / 8), f = state.cursor % 8;
+      state.cursor = Math.max(0, Math.min(7, r + dr)) * 8 + Math.max(0, Math.min(7, f + df));
+      render();
+      cells[state.cursor].focus({ preventScroll: true });
+    } else if (k === 'enter' || k === ' ') {
+      e.preventDefault();
+      onSquareClick(state.cursor);
+    } else if (k === 'escape') {
+      state.selected = null;
+      render();
+    }
+  }
+
+  function showHint() {
+    if (state.phase !== 'player') return;
+    const remaining = level().par - state.whiteMoves;
+    const m = makeSolver().whiteWinningMove(state.board, remaining);
+    state.hintsUsed++;
+    if (m) {
+      state.hintSquares = [m.from, m.to];
+      state.selected = null;
+      $('hintText').textContent = 'Petunjuk: ' + sqName(m.from) + ' → ' + sqName(m.to) +
+        ' (biaya 30 poin). Jika ragu, baca petunjuk level: ' + level().hint;
+    } else {
+      $('hintText').textContent = 'Tidak ada jalur paksa lagi dari posisi ini. Coba Undo atau Ulangi.';
+    }
+    render();
+  }
+  function undo() {
+    if (!state.history.length || state.phase === 'thinking') return;
+    state.token++;
+    restore(state.history.pop());
+    $('hintText').textContent = '';
+    setStatus('Dikembalikan satu giliran. Giliran Putih — sisa ' + (level().par - state.whiteMoves) + ' langkah.');
+    render();
+  }
+  function toggleSound() {
+    store.soundOn = !store.soundOn;
+    saveStore();
+    if (store.soundOn) sfx.move();
+    render();
+  }
+  function resetScores() {
+    if (!window.confirm('Hapus semua skor terbaik dan kembalikan ke Level 1?')) return;
+    store.best = {};
+    store.lastLevel = 0;
+    saveStore();
+    loadLevel(0);
+  }
+
+  /* ---------------- INIT ---------------- */
+  const select = $('levelSelect');
+  LEVELS.forEach((lv, i) => {
+    const o = document.createElement('option');
+    o.value = String(i); o.textContent = lv.title;
+    select.appendChild(o);
+  });
+  select.addEventListener('change', () => loadLevel(+select.value));
+  $('btnHint').addEventListener('click', showHint);
+  $('btnUndo').addEventListener('click', undo);
+  $('btnRetry').addEventListener('click', () => loadLevel(state.levelIndex));
+  $('btnSound').addEventListener('click', toggleSound);
+  $('btnReset').addEventListener('click', resetScores);
+  document.addEventListener('keydown', onKey);
+  loadLevel(state.levelIndex);
+})();
+</script>
+</body>
+</html>
