@@ -1,0 +1,197 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const BASE_URL = 'https://indropurwokoip-tech.github.io/blog-cak-ip';
+
+const GAMES = [
+  { id: 'cak-ip-says', title: 'Cak IP Says', href: '/game/cak-ip-says/', tag: 'Solo' },
+  { id: 'catur-skakmat', title: 'Catur Skakmat', href: '/game/catur-skakmat/', tag: 'Logika' },
+  { id: 'guess-the-number', title: 'Guess the Number — Solo & 2 Players', href: '/game/guess-the-number.html', tag: 'Solo & 2 pemain' },
+  { id: 'guess-the-number-step-5', title: 'Guess the Number — Step 5', href: '/game/guess-the-number-step-5.html', tag: 'Solo' },
+  { id: 'belajaryuk', title: 'BelajarYuk', href: '/game/belajaryuk/', tag: 'Telegram' },
+] as const;
+
+const ALL_URLS = [
+  { key: 'main', label: 'Daftar Game', url: `${BASE_URL}/game/` },
+  ...GAMES.map(g => ({ key: g.id, label: g.title, url: `${BASE_URL}${g.href}` })),
+] as const;
+
+const ALL_URLS_JSON = JSON.stringify(ALL_URLS);
+---
+
+<BaseLayout
+  title="Monitor Game Blog Cak IP"
+  description="Dashboard ringan untuk memantau status semua game di GitHub Pages."
+>
+  <section class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
+    <div class="mb-8">
+      <p class="eyebrow">Dashboard Monitoring</p>
+      <h1 class="mt-2 font-serif text-3xl font-semibold leading-snug tracking-tight text-ink sm:text-4xl">
+        Status <span class="italic text-accent">Semua Game</span>
+      </h1>
+      <p class="mt-4 text-muted">
+        Memantau ketersediaan halaman game di GitHub Pages. Data diambil langsung dari browser Anda (client-side).
+      </p>
+    </div>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {ALL_URLS.map(item => (
+        <article id={`card-${item.key}`} class="monitor-card rounded-2xl border border-line bg-surface p-6 transition">
+          <div class="flex items-center gap-3">
+            <div id={`icon-${item.key}`} class="grid h-10 w-10 place-items-center rounded-full border border-line bg-page text-muted">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+            </div>
+            <div class="min-w-0">
+              <h2 class="font-semibold text-ink truncate">{item.label}</h2>
+              <p class="text-xs text-muted truncate max-w-xs">{item.url}</p>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-4 text-sm">
+            <span id={`status-${item.key}`} class="badge muted">Memeriksa…</span>
+            <span id={`latency-${item.key}`} class="text-muted hidden">Latency: —</span>
+          </div>
+          <div class="mt-3 text-xs text-muted" id={`detail-${item.key}`}></div>
+        </article>
+      ))}
+    </div>
+
+    <div class="mt-8 rounded-xl border border-line bg-page p-6">
+      <h3 class="font-semibold text-ink">Riwayat Cek Otomatis</h3>
+      <p class="mt-1 text-sm text-muted">Halaman ini mengecek status setiap 60 detik. Klik tombol untuk cek manual.</p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <button id="btn-check" class="btn-primary rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-contrast transition hover:opacity-90">
+          Cek Sekarang
+        </button>
+        <button id="btn-clear" class="btn-ghost rounded-full border border-line px-5 py-2 text-sm font-semibold text-muted transition hover:border-accent/50 hover:text-accent">
+          Bersihkan Log
+        </button>
+      </div>
+      <div id="log" class="mt-4 max-h-64 overflow-auto rounded border border-line bg-surface p-3 font-mono text-xs text-muted" style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+        <div class="log-entry">[Siap] Klik "Cek Sekarang" atau tunggu cek otomatis.</div>
+      </div>
+    </div>
+
+    <div class="mt-8 rounded-xl border border-line bg-page p-6">
+      <h3 class="font-semibold text-ink">Embed ke Blog Lain</h3>
+      <p class="mt-2 text-sm text-muted">
+        Gunakan iframe berikut untuk memasukkan status ringkas ke blog pribadi Anda:
+      </p>
+      <div class="mt-3 rounded border border-line bg-surface p-3 font-mono text-xs overflow-auto" style="font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;">
+        &lt;iframe src="{new URL('/game/monitor/embed/', import.meta.url).href}" width="100%" height="180" frameborder="0" style="border-radius: 0.75rem; border: 1px solid var(--color-line);"&gt;&lt;/iframe&gt;
+      </div>
+      <p class="mt-2 text-xs text-muted">Atau buka halaman embed langsung: <a href="/game/monitor/embed/" class="underline hover:text-accent">/game/monitor/embed/</a></p>
+    </div>
+  </section>
+
+  <script is:inline>
+    const ALL_URLS = {ALL_URLS_JSON};
+
+    const cards = {};
+    for (const item of ALL_URLS) {
+      cards[item.key] = {
+        url: item.url,
+        label: item.label,
+        statusEl: document.getElementById(`status-${item.key}`),
+        latencyEl: document.getElementById(`latency-${item.key}`),
+        detailEl: document.getElementById(`detail-${item.key}`),
+        iconEl: document.getElementById(`icon-${item.key}`),
+      };
+    }
+
+    const logEl = document.getElementById('log');
+    let checkCount = 0;
+
+    function addLog(msg) {
+      const now = new Date();
+      const ts = now.toLocaleTimeString('id-ID', { hour12: false });
+      const div = document.createElement('div');
+      div.className = 'log-entry';
+      div.textContent = `[${ts}] ${msg}`;
+      logEl.insertBefore(div, logEl.firstChild);
+      while (logEl.children.length > 30) logEl.removeChild(logEl.lastChild);
+    }
+
+    function setBadge(el, state, text) {
+      el.textContent = text;
+      el.className = 'badge ' + state;
+    }
+
+    async function checkUrl(key) {
+      const card = cards[key];
+      const start = performance.now();
+      setBadge(card.statusEl, 'muted', 'Mengecek…');
+      card.latencyEl.classList.add('hidden');
+      try {
+        const ctrl = new AbortController();
+        const timeout = setTimeout(() => ctrl.abort(), 10000);
+        const resp = await fetch(card.url, { method: 'HEAD', mode: 'no-cors', cache: 'no-cache', signal: ctrl.signal });
+        clearTimeout(timeout);
+        const latency = Math.round(performance.now() - start);
+        if (resp.type === 'opaque') {
+          setBadge(card.statusEl, 'ok', 'OK (no-cors)');
+          card.latencyEl.textContent = `~${latency}ms`;
+          card.latencyEl.classList.remove('hidden');
+          card.detailEl.textContent = 'HEAD no-cors OK (GitHub Pages biasanya opaque)';
+          card.iconEl.className = 'grid h-10 w-10 place-items-center rounded-full border border-line bg-page text-green-600';
+          addLog(`✅ ${card.label}: OK (opaque, ~${latency}ms)`);
+        } else if (resp.ok) {
+          setBadge(card.statusEl, 'ok', `OK (${resp.status})`);
+          card.latencyEl.textContent = `${latency}ms`;
+          card.latencyEl.classList.remove('hidden');
+          card.detailEl.textContent = `HTTP ${resp.status} • ${latency}ms`;
+          card.iconEl.className = 'grid h-10 w-10 place-items-center rounded-full border border-line bg-page text-green-600';
+          addLog(`✅ ${card.label}: HTTP ${resp.status} • ${latency}ms`);
+        } else {
+          setBadge(card.statusEl, 'err', `Error ${resp.status}`);
+          card.detailEl.textContent = `HTTP ${resp.status} • ${latency}ms`;
+          card.iconEl.className = 'grid h-10 w-10 place-items-center rounded-full border border-line bg-page text-red-600';
+          addLog(`❌ ${card.label}: HTTP ${resp.status} • ${latency}ms`);
+        }
+      } catch (e) {
+        const latency = Math.round(performance.now() - start);
+        if (e.name === 'AbortError' || e.name === 'TimeoutError') {
+          setBadge(card.statusEl, 'err', 'Timeout');
+          card.detailEl.textContent = 'Request timeout (>10s)';
+          addLog(`⏱️ ${card.label}: Timeout`);
+        } else if (e.name === 'TypeError') {
+          setBadge(card.statusEl, 'warn', 'CORS/Network');
+          card.detailEl.textContent = 'Tidak bisa dijangkau (CORS/offline)';
+          addLog(`⚠️ ${card.label}: Network/CORS error`);
+        } else {
+          setBadge(card.statusEl, 'err', 'Error');
+          card.detailEl.textContent = e.message;
+          addLog(`❌ ${card.label}: ${e.message}`);
+        }
+        card.iconEl.className = 'grid h-10 w-10 place-items-center rounded-full border border-line bg-page text-red-600';
+        card.latencyEl.classList.add('hidden');
+      }
+    }
+
+    async function checkAll() {
+      checkCount++;
+      addLog(`🔄 Cek ke-${checkCount} dimulai (${ALL_URLS.length} endpoint)…`);
+      await Promise.all(ALL_URLS.map(u => checkUrl(u.key)));
+      addLog(`✅ Cek ke-${checkCount} selesai.`);
+    }
+
+    document.getElementById('btn-check').addEventListener('click', checkAll);
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      logEl.innerHTML = '<div class="log-entry">[Dibersihkan] Log dikosongkan.</div>';
+    });
+
+    checkAll();
+    setInterval(checkAll, 60000);
+  </script>
+
+  <style is:global>
+    .badge { display:inline-flex; align-items:center; gap:1.5px; padding:2px 8px; border-radius:9999px; font-size:0.75rem; font-weight:600; }
+    .badge.ok { background:rgb(34 197 94 / 0.15); color:rgb(34 197 94); border:1px solid rgb(34 197 94 / 0.3); }
+    .badge.warn { background:rgb(234 179 8 / 0.15); color:rgb(204 151 0); border:1px solid rgb(234 179 8 / 0.3); }
+    .badge.err { background:rgb(239 68 68 / 0.15); color:rgb(239 68 68); border:1px solid rgb(239 68 68 / 0.3); }
+    .badge.muted { background:rgb(100 116 139 / 0.15); color:rgb(100 116 139); border:1px solid rgb(100 116 139 / 0.3); }
+    .log-entry { padding:2px 0; border-bottom:1px solid var(--color-line); white-space:pre-wrap; word-break:break-word; }
+    .log-entry:last-child { border-bottom:none; }
+    .monitor-card { border:1px solid var(--color-line); }
+    .btn-primary, .btn-ghost { cursor:pointer; }
+  </style>
+</BaseLayout>

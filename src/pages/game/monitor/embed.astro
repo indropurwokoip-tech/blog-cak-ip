@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const BASE_URL = 'https://indropurwokoip-tech.github.io/blog-cak-ip';
+
+const GAMES = [
+  { id: 'cak-ip-says', title: 'Cak IP Says', href: '/game/cak-ip-says/' },
+  { id: 'catur-skakmat', title: 'Catur Skakmat', href: '/game/catur-skakmat/' },
+  { id: 'guess-the-number', title: 'Guess the Number', href: '/game/guess-the-number.html' },
+  { id: 'guess-the-number-step-5', title: 'Guess Number Step 5', href: '/game/guess-the-number-step-5.html' },
+  { id: 'belajaryuk', title: 'BelajarYuk', href: '/game/belajaryuk/' },
+] as const;
+
+const ALL_URLS = [
+  { key: 'main', label: 'Daftar Game', url: `${BASE_URL}/game/` },
+  ...GAMES.map(g => ({ key: g.id, label: g.title, url: `${BASE_URL}${g.href}` })),
+] as const;
+---
+const ALL_URLS_JSON = JSON.stringify(ALL_URLS);
+---
+
+<BaseLayout
+  title="Monitor Game Status"
+  description="Status monitoring untuk game Blog Cak IP"
+>
+  <style is:global>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; font-size: 13px; line-height: 1.4; }
+    .embed-container { padding: 12px; max-width: 100%; }
+    .embed-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
+    .embed-title { font-weight: 600; color: #111827; font-size: 14px; }
+    .embed-updated { font-size: 11px; color: #6b7280; }
+    .embed-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+    .embed-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; transition: all 0.2s; }
+    .embed-card:hover { border-color: #d1d5db; }
+    .embed-card.ok { background: #f0fdf4; border-color: #86efac; }
+    .embed-card.err { background: #fef2f2; border-color: #fca5a5; }
+    .embed-card.warn { background: #fffbeb; border-color: #fde68a; }
+    .embed-label { font-size: 11px; color: #6b7280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .embed-status-row { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; }
+    .embed-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 9999px; font-size: 10px; font-weight: 600; }
+    .embed-badge.ok { background: #dcfce7; color: #166534; }
+    .embed-badge.err { background: #fee2e2; color: #991b1b; }
+    .embed-badge.warn { background: #fef3c7; color: #92400e; }
+    .embed-badge.muted { background: #f3f4f6; color: #6b7280; }
+    .embed-latency { font-size: 10px; color: #6b7280; font-variant-numeric: tabular-nums; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #111827; color: #f3f4f6; }
+      .embed-card { background: #1f2937; border-color: #374151; }
+      .embed-card.ok { background: #064e3b; border-color: #065f46; }
+      .embed-card.err { background: #7f1d1d; border-color: #991b1b; }
+      .embed-card.warn { background: #78350f; border-color: #92400e; }
+      .embed-header { border-color: #374151; }
+      .embed-title { color: #f3f4f6; }
+      .embed-updated { color: #9ca3af; }
+      .embed-label { color: #9ca3af; }
+      .embed-badge.ok { background: #064e3b; color: #86efac; }
+      .embed-badge.err { background: #7f1d1d; color: #fca5a5; }
+      .embed-badge.warn { background: #78350f; color: #fde68a; }
+      .embed-badge.muted { background: #374151; color: #9ca3af; }
+      .embed-latency { color: #9ca3af; }
+    }
+  </style>
+
+  <div class="embed-container">
+    <div class="embed-header">
+      <span class="embed-title">🎮 Status Game Blog Cak IP</span>
+      <span class="embed-updated" id="lastUpdated">Memuat…</span>
+    </div>
+    <div class="embed-grid" id="grid"></div>
+  </div>
+
+  <script is:inline>
+    const ALL_URLS = {ALL_URLS_JSON};
+    const grid = document.getElementById('grid');
+    const lastUpdated = document.getElementById('lastUpdated');
+
+    const cards = {};
+    for (const item of ALL_URLS) {
+      const card = document.createElement('div');
+      card.className = 'embed-card';
+      card.id = `card-${item.key}`;
+      card.innerHTML = `
+        <div class="embed-label">${item.label}</div>
+        <div class="embed-status-row">
+          <span class="embed-badge muted" id="badge-${item.key}">Memeriksa…</span>
+          <span class="embed-latency hidden" id="lat-${item.key}">—</span>
+        </div>
+      `;
+      grid.appendChild(card);
+      cards[item.key] = {
+        url: item.url,
+        label: item.label,
+        badgeEl: document.getElementById(`badge-${item.key}`),
+        latEl: document.getElementById(`lat-${item.key}`),
+        cardEl: card,
+      };
+    }
+
+    function setBadge(el, state, text) {
+      el.textContent = text;
+      el.className = 'embed-badge ' + state;
+    }
+
+    function setCardState(cardEl, state) {
+      cardEl.className = 'embed-card ' + (state === 'ok' ? 'ok' : state === 'err' ? 'err' : state === 'warn' ? 'warn' : '');
+    }
+
+    async function checkUrl(key) {
+      const card = cards[key];
+      const start = performance.now();
+      setBadge(card.badgeEl, 'muted', 'Mengecek…');
+      card.latEl.classList.add('hidden');
+      setCardState(card.cardEl, '');
+      try {
+        const ctrl = new AbortController();
+        const timeout = setTimeout(() => ctrl.abort(), 8000);
+        const resp = await fetch(card.url, { method: 'HEAD', mode: 'no-cors', cache: 'no-cache', signal: ctrl.signal });
+        clearTimeout(timeout);
+        const latency = Math.round(performance.now() - start);
+        if (resp.type === 'opaque') {
+          setBadge(card.badgeEl, 'ok', 'OK');
+          card.latEl.textContent = `~${latency}ms`;
+          card.latEl.classList.remove('hidden');
+          setCardState(card.cardEl, 'ok');
+        } else if (resp.ok) {
+          setBadge(card.badgeEl, 'ok', `OK (${resp.status})`);
+          card.latEl.textContent = `${latency}ms`;
+          card.latEl.classList.remove('hidden');
+          setCardState(card.cardEl, 'ok');
+        } else {
+          setBadge(card.badgeEl, 'err', `Err ${resp.status}`);
+          setCardState(card.cardEl, 'err');
+        }
+      } catch (e) {
+        if (e.name === 'AbortError' || e.name === 'TimeoutError') {
+          setBadge(card.badgeEl, 'err', 'Timeout');
+          setCardState(card.cardEl, 'err');
+        } else if (e.name === 'TypeError') {
+          setBadge(card.badgeEl, 'warn', 'CORS/Net');
+          setCardState(card.cardEl, 'warn');
+        } else {
+          setBadge(card.badgeEl, 'err', 'Error');
+          setCardState(card.cardEl, 'err');
+        }
+        card.latEl.classList.add('hidden');
+      }
+    }
+
+    async function checkAll() {
+      await Promise.all(ALL_URLS.map(u => checkUrl(u.key)));
+      const now = new Date();
+      lastUpdated.textContent = `Terakhir: ${now.toLocaleTimeString('id-ID', { hour12: false })}`;
+    }
+
+    checkAll();
+    setInterval(checkAll, 60000);
+  </script>
+</BaseLayout>
