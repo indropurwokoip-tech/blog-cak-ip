@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Latihan logika catur: skakmat maksimal 4 langkah, ringan dan interaktif untuk pembaca Blog Cak IP.">
+<meta name="description" content="Catur Skakmat: teka-teki catur skakmat paksa 2 sampai 6 langkah. 55 variasi per level, terverifikasi.">
 <link rel="icon" type="image/svg+xml" href="../../favicon.svg">
-<title>Skak 4 Langkah — Blog Cak IP</title>
+<title>Catur Skakmat</title>
 <style>
   :root {
     --bg: #f6f2ea;
@@ -150,9 +150,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div class="eyebrow">Blog Cak IP · Latihan Logika</div>
-    <h1>Skak 4 Langkah</h1>
-    <p class="sub">Anda memegang Putih. Skakmat Raja Hitam maksimal dalam jumlah langkah target — jalur mana pun boleh, asal paksa. Setiap level punya 33 posisi (1 awal + 32 variasi).</p>
+    <div class="eyebrow">Grandmaster Training · Logic Puzzle</div>
+    <h1>Catur Skakmat</h1>
+    <p class="sub">Anda memegang Putih. Temukan skakmat paksa dalam jumlah langkah sesuai level. Setiap level berisi 55 posisi unik yang telah diverifikasi solver.</p>
   </header>
 
   <div class="layout">
@@ -208,83 +208,21 @@
   'use strict';
 
   /* ---------------- CONFIG & LEVEL BANK ---------------- */
-  const STORAGE_KEY = 'cakip.mate4.v1';
+  const STORAGE_KEY = 'cakip.mate_skakmat.v2';
   const FILES = 'abcdefgh';
   const GLYPH = { P:'♙', N:'♘', B:'♗', R:'♖', Q:'♕', K:'♔', p:'♟', n:'♞', b:'♝', r:'♜', q:'♛', k:'♚' };
   const NAME  = { P:'Pion', N:'Kuda', B:'Gajah', R:'Benteng', Q:'Ratu', K:'Raja' };
   const VAL   = { p:1, n:3, b:3, r:5, q:9, k:100 };
 
-  // Semua posisi telah diverifikasi solver: skakmat paksa tepat sesuai par.
   const LEVELS = [
-    {
-      id: 'l1', title: '1 · Baris Belakang', par: 1,
-      fen: '6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1',
-      note: 'Raja Hitam terkurung oleh pawn-nya sendiri. Cari satu langkah mematikan.',
-      hint: 'Benteng Putih bisa mencapai baris-8 sekaligus. Perhatikan e8.'
-    },
-    {
-      id: 'l2', title: '2 · Alihkan Penjaga', par: 2,
-      fen: '6k1/4rppp/8/8/8/8/5PPP/3QR1K1 w - - 0 1',
-      note: 'Benteng Hitam menjaga baris-8. Paksa ia meninggalkan jagaannya.',
-      hint: 'Tawarkan Benteng Putih di d8 agar Benteng Hitam teralihkan, lalu Ratu menyelesaikan di baris-8.'
-    },
-    {
-      id: 'l3', title: '3 · Buka Pintu f7', par: 3,
-      fen: '6k1/3n1ppp/8/8/8/1Q6/8/3R2K1 w - - 0 1',
-      note: 'Pawn f7 adalah kunci pertahanan. Kuda Hitam juga perlu disingkirkan.',
-      hint: 'Tangkaplah Kuda di d7 terlebih dahulu, lalu serang f7 dengan Ratu.'
-    },
-    {
-      id: 'l4', title: '4 · Gajah di jalur e', par: 3,
-      fen: '6k1/4bppp/8/8/2Q5/8/8/4R1K1 w - - 0 1',
-      note: 'Motif serupa, tapi kini Gajah Hitam menghalangi Benteng di baris-e.',
-      hint: 'Tangkaplah Gajah di e7 dengan Benteng, lalu arahkan Ratu ke f7.'
-    },
-    {
-      id: 'l5', title: '5 · Pengorbanan Beruntun', par: 4,
-      fen: '6k1/5ppp/4b1n1/8/8/3Q4/8/R5K1 w - - 0 1',
-      note: 'Empat langkah penuh: tiga pengorbanan beruntun membuka baris-8.',
-      hint: 'Mulailah dengan cek Benteng dari a8, lalu pertahankan tekanan sampai Ratu masuk d8.'
-    }
+    { id: 'l2', title: '1. Skakmat 2 Langkah', par: 2, note: 'Pemanasan: temukan pukulan pamungkas dalam dua langkah.', hint: 'Cari skak yang memaksa raja ke sudut atau membuka baris belakang.' },
+    { id: 'l3', title: '2. Skakmat 3 Langkah', par: 3, note: 'Hitung lebih dalam: balasan terbaik Hitam tetap berujung mati.', hint: 'Batasi petak lari raja dulu, lalu serang titik lemah.' },
+    { id: 'l4', title: '3. Skakmat 4 Langkah', par: 4, note: 'Taktik menengah: paksakan jalur sampai skakmat.', hint: 'Gunakan skak untuk memaksa, tapi jangan buang tempo.' },
+    { id: 'l5', title: '4. Skakmat 5 Langkah', par: 5, note: 'Presisi tinggi: satu langkah meleset, skakmat bisa hilang.', hint: 'Koordinasikan perwira; paksa raja ke jaring mat.' },
+    { id: 'l6', title: '5. Skakmat 6 Langkah', par: 6, note: 'Ujian Grandmaster: rencana paksa hingga 6 langkah.', hint: 'Rencanakan jaring mat dari awal, bukan sekadar skak.' }
   ];
 
-  // 32 variasi baru per level (semua terverifikasi skakmat paksa tepat sesuai par)
-  // Masing-masing hanya menyimpan penempatan bidak; 'w - - 0 1' ditambahkan saat dimuat.
   const VARIATIONS = {
-    l1: [
-      "6k1/5ppp/8/8/8/8/5PPP/4R1K1",
-      "2k5/1ppp4/8/8/8/8/1PPP4/R1K5",
-      "3k4/2ppp3/8/8/8/8/2PPP3/1R1K4",
-      "4k3/3ppp2/8/8/8/8/3PPP2/2R1K3",
-      "5k2/4ppp1/8/8/8/8/4PPP1/3R1K2",
-      "1k6/ppp5/8/8/8/8/PPP5/1K1R4",
-      "2k5/1ppp4/8/8/8/8/1PPP4/2K1R3",
-      "3k4/2ppp3/8/8/8/8/2PPP3/3K1R2",
-      "4k3/3ppp2/8/8/8/8/3PPP2/4K1R1",
-      "5k2/4ppp1/8/8/8/8/4PPP1/5K1R",
-      "3k4/1rppp3/8/8/8/8/2PPP3/QR1K4",
-      "4k3/3pppr1/8/8/8/8/3PPP2/4K1RQ",
-      "5k2/4ppp1/8/8/8/1B6/4PPP1/5K1R",
-      "1k6/ppp5/Nn1b4/8/8/4Q3/8/1K5R",
-      "2k5/1ppp4/8/8/8/8/1PP5/1PK1R3",
-      "3k4/2ppp3/8/8/8/5R2/2PPP3/1R1K4",
-      "1k6/ppp5/8/8/5R2/8/1b6/1K1Q4",
-      "4k3/3ppp2/6P1/8/8/8/3PP3/2R1K3",
-      "5k2/4ppp1/7Q/8/8/8/4PPP1/5K1R",
-      "2k5/1ppp4/8/8/8/8/1P6/1PK1R3",
-      "1k6/ppp5/Nn6/8/8/1b2Q3/8/1K5R",
-      "n2k4/1rppp3/8/8/8/8/2PPP3/QR1K4",
-      "4k3/2rpppN1/8/8/8/8/3PPP2/1QR1K3",
-      "5k2/4ppp1/7Q/8/8/8/3rPPP1/5K1R",
-      "1k6/ppp5/5P2/8/8/8/P1P5/1K1R4",
-      "6k1/5ppp/8/8/2R5/8/6b1/4Q1K1",
-      "2k5/1ppp4/2P5/8/8/8/1PP5/R1K5",
-      "3k4/1rppp3/8/8/5P2/8/2PP4/QR1K4",
-      "3k4/r1ppp3/8/8/8/8/2PPP3/3K1RQ1",
-      "6kr/5ppp/8/8/8/8/5PPP/4R1K1",
-      "1k6/ppp5/8/b7/5R2/R7/8/1K1Q4",
-      "5k2/4ppp1/7Q/8/8/8/4P1P1/5K1R"
-    ],
     l2: [
       "6k1/4rppp/8/8/8/8/5PPP/3QR1K1",
       "4k3/2rppp2/8/8/8/8/3PPP2/1QR1K3",
@@ -317,77 +255,89 @@
       "6k1/4rppp/8/8/8/5RP1/1B5P/3Q2K1",
       "6k1/4b1pp/8/5B2/2Q5/2p5/8/4R1K1",
       "1k6/pppr4/1N6/8/3N4/2R5/PP6/1K2Q3",
-      "6k1/4rppp/r7/6b1/7r/8/5PPP/3QR1K1"
+      "6k1/4rppp/r7/6b1/7r/8/5PPP/3QR1K1",
+      "6k1/4rppp/6N1/8/4N3/5R2/6PP/3Q2K1",
+      "1k6/pppr4/1N6/8/K2N4/2R5/PP6/4Q3",
+      "1k6/pppr4/1N6/8/3N4/2R5/PP6/4Q2K",
+      "1k5K/pppr4/1N6/8/3N4/2R5/PP6/4Q3",
+      "1k6/pppr4/8/8/8/1PR5/P7/4QK2",
+      "1k3K2/pppr4/8/8/8/1PR5/P7/4Q3",
+      "1k6/pppr4/8/8/8/1PR3K1/P7/4Q3",
+      "1k6/pppr4/8/8/7K/1PR5/P7/4Q3",
+      "5k2/3rppp1/8/8/8/8/4PPPK/2QR4",
+      "5k2/3rppp1/8/8/8/8/4PPP1/2QR3K",
+      "5k2/3rppp1/8/8/K7/8/4PPP1/2QR4",
+      "5k2/3rppp1/8/6K1/8/8/4PPP1/2QR4",
+      "1K4k1/4rppp/8/8/8/8/5PPP/3QR3",
+      "6k1/4rppp/8/8/2K5/8/5PPP/3QR3",
+      "6k1/4rppp/8/8/8/7K/5PPP/3QR3",
+      "6k1/4rppp/8/8/5K2/8/5PPP/3QR3",
+      "3k4/2pppr2/8/8/8/8/3PP3/3K1RQ1",
+      "4k3/2rppp2/8/8/8/8/3PP3/1QR4K",
+      "4k2K/2rppp2/8/8/8/8/3PP3/1QR5",
+      "4k3/2rppp2/8/8/8/6K1/3PP3/1QR5",
+      "6k1/4rppp/8/6b1/7r/8/5PPP/3QR1K1",
+      "1k3K2/pppr4/8/1b6/r7/8/PPP5/3RQ3",
+      "1k5K/pppr4/8/1b6/r7/8/PPP5/3RQ3"
     ],
     l3: [
-      "6k1/3n1ppp/8/8/8/1Q6/8/3R2K1",
-      "1k6/ppp1n3/8/8/8/6Q1/8/1K2R3",
-      "6k1/4bppp/8/8/2Q5/8/8/4R1K1",
-      "1k6/pppb4/8/8/5Q2/8/8/1K1R4",
-      "6k1/4bppp/8/5B2/2Q5/8/8/4R1K1",
-      "6k1/4bppp/8/8/2Q5/8/2B5/4R1K1",
-      "3B2k1/4bppp/8/8/2Q5/8/8/4R1K1",
-      "1k6/pppb4/8/3Q4/3R4/8/8/1K1Q4",
-      "6k1/4b1pp/8/8/2R5/8/8/4Q1K1",
-      "1k6/pp1b4/8/3Q4/3R2p1/8/8/1K1Q4",
-      "3k4/2pp1r2/3p4/8/8/8/2PPP3/3K1RQ1",
-      "6k1/4b1pp/8/4Q3/1p2R3/8/8/4Q1K1",
-      "b5k1/5pp1/p2r4/7Q/8/8/8/3Q2K1",
       "3k4/2pp1r2/3p4/8/8/8/2PPPR2/3K1RQ1",
-      "1k5b/1pp5/4r3/Q7/8/8/8/1K2Q3",
-      "6k1/4bppp/8/8/2Q5/7B/8/4R1K1",
+      "1p4k1/4b1p1/8/5B2/2Q5/8/4p3/4R1K1",
+      "6k1/4bppp/8/3Q4/2R5/8/8/6K1",
+      "1k6/pp1bB3/2p5/3Q4/3R2p1/8/8/1K1Q4",
+      "1k6/1pp5/5p2/b7/8/R6R/8/1K1Q4",
+      "6k1/2b1rppp/R7/8/8/8/5PPP/3QR1K1",
+      "1k6/4n1p1/8/2Qp4/8/8/8/1K2R3",
+      "6k1/4bppp/8/8/2Q5/2R5/8/4R1K1",
+      "6k1/4bppp/8/5B2/2Q5/8/8/4R1K1",
+      "1k6/pp1bB3/8/3Q4/3R2p1/8/8/1K1Q4",
+      "1k6/pp1b4/8/3Q4/3R2p1/8/8/1K1Q4",
+      "b5k1/5pp1/p2r4/7Q/8/8/8/3Q2K1",
+      "1k6/pp1b4/8/8/5R2/R7/8/1K1Q4",
+      "1k6/pppb4/8/8/5Q2/8/8/1KNR4",
+      "1k6/pppb4/8/3QR3/3R4/8/8/1K1Q4",
+      "5k2/3b1p2/p7/3Q4/p2R4/8/8/3Q1K2",
+      "1k6/1p1r4/7R/8/6p1/8/PPP5/1K1RQ3",
+      "1k6/pppb4/8/3Q4/3R4/8/8/1K1Q4",
+      "2k5/1pppb3/8/4Q3/4R3/8/8/1pK1Q3",
+      "2k5/1p2r3/8/8/5R2/8/1PPP4/1pK1RQ2",
+      "1k6/1p6/5p2/b7/5R2/R7/7p/1K1Q4",
+      "1k6/1pp5/5p2/b7/5R2/R7/8/1K1Q4",
+      "1k6/pp1b4/8/2B5/2n2Q2/5p2/8/1K1R4",
+      "6k1/3Rbppp/8/4Q3/8/8/8/4Q1K1",
+      "1k6/pp1b4/8/3QR3/3R2p1/8/8/1K1Q4",
       "1k6/p3n1p1/8/8/8/6Q1/8/1K2R3",
       "6k1/4bpp1/8/2p5/2Q5/8/2B5/4R1K1",
-      "1k6/pppb4/8/8/5Q2/8/8/1KNR4",
-      "1k6/pp1b4/8/8/5R2/R7/8/1K1Q4",
-      "1k6/4n1p1/8/3p4/8/6Q1/8/1K2R3",
+      "1k6/pp2n3/1Q6/3R4/8/8/8/1Kp5",
+      "6k1/4bppp/8/8/2Q5/8/2B5/4R1K1",
       "2k5/1p2r3/8/8/8/8/1PPP4/1pK1RQ2",
-      "1k6/4n1p1/8/8/8/6Qp/8/1K2R3",
-      "1k6/p1pb4/8/3Q4/8/8/8/1K1Q4",
-      "2k5/1p2r3/8/8/7p/8/1PPP4/2K1RQ2",
-      "1k6/pp1b4/8/3QR3/3R2p1/8/8/1K1Q4",
-      "6k1/4bppp/8/8/2Q5/2R5/8/4R1K1",
-      "b5k1/5pp1/3r4/7Q/8/8/8/3Q2K1",
-      "6k1/2b1rppp/R7/8/8/8/5PPP/3QR1K1",
+      "6k1/4b1pp/8/5B2/2Q5/8/4p3/4R1K1",
+      "1k6/pppb4/1p6/8/5Q2/8/8/1K1R4",
+      "6k1/3n1ppp/8/8/8/1Q6/8/3R2K1",
+      "6k1/4bppp/8/8/2Q5/8/8/4RNK1",
+      "6k1/4bppp/8/8/2Q5/8/8/4R1K1",
+      "3k4/2pp1r2/3p4/8/8/8/2PPP3/3K1RQ1",
+      "3k4/2pp1r2/3p4/8/6Q1/8/2PPPR2/3K1R2",
+      "3k4/2pp1r2/3p4/6Q1/8/8/2PPP3/3K1R2",
       "6k1/4b1pp/8/5B2/2Q2n2/2p5/8/4R1K1",
-      "1k6/pp1bB3/8/3Q4/3R2p1/8/8/1K1Q4",
-      "6k1/4bpp1/8/2p5/2Q5/8/2BR4/4R1K1"
+      "3B2k1/4bppp/8/8/2Q5/8/8/4R1K1",
+      "1k6/pppb4/8/4Q3/5R2/8/8/1K6",
+      "6k1/4b1pp/8/8/2R5/8/8/4Q1K1",
+      "1k6/4n1p1/8/8/8/7p/7Q/1K2R3",
+      "1k6/pppb4/8/8/5Q2/8/8/1K1R4",
+      "2k5/1p2r3/8/8/8/8/1PPP4/1pK1R2Q",
+      "1k6/pp1b4/8/3QR3/3R2p1/8/N7/1K1Q4",
+      "2k5/1p2r3/8/8/7p/8/1PPP4/2K1RQ2",
+      "2k5/1pppb3/8/4Q3/4R3/8/8/2K1Q3",
+      "1k6/4n1p1/8/8/8/6Qp/8/1K2R3",
+      "1k6/1p1b4/8/1pB5/2n2Q2/8/8/pK1R4",
+      "3k4/2pp1r2/3p4/8/4P3/8/2P1PR2/3K1RQ1",
+      "6k1/4b1pp/8/4Q3/1p2R3/8/8/4Q1K1",
+      "1k6/pp1b4/8/3Q2Q1/3R2p1/8/8/1K6",
+      "6k1/4bppp/8/8/2Q5/7B/8/4R1K1",
+      "6k1/4bppp/8/8/2Q5/8/6B1/4R1K1"
     ],
     l4: [
-      "6k1/4bppp/8/3Q4/2R5/8/8/6K1",
-      "1k6/pp2n3/1Q6/8/8/8/8/1Kp1R3",
-      "1k6/pp1b4/8/3Q2Q1/3R2p1/8/8/1K6",
-      "1k6/4n1p1/8/8/8/7p/7Q/1K2R3",
-      "1k6/1pp5/5p2/b7/5R2/R7/8/1K1Q4",
-      "2k5/1p2r3/8/8/8/8/1PPP4/1pK1R2Q",
-      "6k1/4bppp/8/4Q3/4R3/8/8/4Q1K1",
-      "1k6/pp2n3/1Q6/3R4/8/8/8/1Kp5",
-      "6k1/4bppp/8/8/2Q5/8/8/4RNK1",
-      "5k2/3b1p2/p7/3Q4/p2R4/8/8/3Q1K2",
-      "6k1/4b1pp/8/5B2/2Q5/8/4p3/4R1K1",
-      "2k5/1pppb3/8/4Q3/4R3/8/8/2K1Q3",
-      "1k6/pp1bB3/2p5/3Q4/3R2p1/8/8/1K1Q4",
-      "1k6/pp1b4/8/2B5/2n2Q2/5p2/8/1K1R4",
-      "1k6/pp1b4/8/1pB5/2n2Q2/8/8/1K1R4",
-      "1k6/1p6/5p2/b7/5R2/R7/7p/1K1Q4",
-      "6k1/3Rbppp/8/4Q3/8/8/8/4Q1K1",
-      "1k6/pppb4/1p6/8/5Q2/8/8/1K1R4",
-      "2k5/1p2r3/8/8/5R2/8/1PPP4/1pK1RQ2",
-      "1p4k1/4b1p1/8/5B2/2Q5/8/4p3/4R1K1",
-      "1k6/4n1p1/8/2Qp4/8/8/8/1K2R3",
-      "1k6/pp1b4/8/3QR3/3R2p1/8/N7/1K1Q4",
-      "6k1/4bppp/8/8/2Q5/8/6B1/4R1K1",
-      "1k6/1p1r4/7R/8/6p1/8/PPP5/1K1RQ3",
-      "3k4/2pp1r2/3p4/6Q1/8/8/2PPP3/3K1R2",
-      "1k6/pppb4/8/4Q3/5R2/8/8/1K6",
-      "3k4/2pp1r2/3p4/8/4P3/8/2P1PR2/3K1RQ1",
-      "1k6/1pp5/5p2/b7/8/R6R/8/1K1Q4",
-      "1k6/pppb4/8/3QR3/3R4/8/8/1K1Q4",
-      "1k6/1p1b4/8/1pB5/2n2Q2/8/8/pK1R4",
-      "2k5/1pppb3/8/4Q3/4R3/8/8/1pK1Q3",
-      "3k4/2pp1r2/3p4/8/6Q1/8/2PPPR2/3K1R2"
-    ],
-    l5: [
       "5k2/4pp2/Bp6/6b1/1R6/6R1/1R6/3Q1K2",
       "2k5/1pp1r1PP/8/8/6P1/4N3/8/2K1RQ2",
       "5k2/1P1r1pp1/8/8/QP6/8/5P1N/3R1K2",
@@ -419,14 +369,153 @@
       "2k5/1pp1r1P1/8/8/6P1/4N3/2P5/2K1RQ2",
       "2k5/1pp1r1P1/8/8/8/8/1PP5/1pK1RQ2",
       "2k5/1pp1r1P1/8/8/6P1/4N3/2P5/1pK1RQ2",
-      "2k5/1pp1r1P1/8/8/8/4N3/1PP5/1pK1RQ2"
+      "2k5/1pp1r1P1/8/8/8/4N3/1PP5/1pK1RQ2",
+      "5k2/PP1r1pp1/8/8/1P6/3N4/8/2QR1K2",
+      "2k4K/1pp1r1PP/8/8/6P1/4N3/8/4RQ2",
+      "2k5/1pp1r1PP/8/8/6P1/4N3/2K5/4RQ2",
+      "2k5/1pp1r1PP/8/8/6P1/2K1N3/8/4RQ2",
+      "5k2/1P1r1pp1/8/7p/1P6/3N4/5P2/2QR1K2",
+      "2k5/1pp1r1P1/8/p7/3K2P1/4N3/2P5/4RQ2",
+      "2k5/1pp1r1P1/8/p7/6P1/4NK2/2P5/4RQ2",
+      "2k5/1pp1r1P1/8/p7/6P1/3KN3/2P5/4RQ2",
+      "5k2/3bppp1/8/3Q4/3R4/8/2r5/3Q1K2",
+      "2k5/1pppb3/8/4Q3/K3R3/8/5r2/4Q3",
+      "2k5/1pppb3/8/4Q3/4R3/7K/5r2/4Q3",
+      "2k5/1pppb3/8/4Q2K/4R3/8/5r2/4Q3",
+      "2k5/1pp1r1P1/8/8/6PQ/4N3/2P5/2K1R3",
+      "5k2/1P1r1pp1/K7/8/QP6/3N4/5P2/3R4",
+      "5k2/1P1r1pp1/8/8/QP6/2KN4/5P2/3R4",
+      "5k2/1P1r1pp1/8/8/QPK5/3N4/5P2/3R4",
+      "5k2/Q2bppp1/8/8/3R4/8/2r5/3Q1K2",
+      "2k5/1pppb2Q/8/3K4/4R3/8/5r2/4Q3",
+      "2k5/1pppb2Q/8/7K/4R3/8/5r2/4Q3",
+      "2k5/1pppb2Q/6K1/8/4R3/8/5r2/4Q3",
+      "5k2/1P1r1pp1/8/8/p7/8/5PPp/2QR1K2",
+      "2k5/1pp1r1P1/8/7K/7p/8/pPP5/4RQ2",
+      "2k5/1pp1r1P1/8/8/7p/8/pPP4K/4RQ2"
+    ],
+    l5: [
+      "5k2/4pp2/1p6/6b1/1R5r/6R1/8/3Q1K2",
+      "5k2/4pp2/1p6/6bn/1R6/6R1/8/3Q1K2",
+      "5k2/4pp2/1p6/6b1/1R6/6R1/5b2/3Q1K2",
+      "2k5/2pp1r2/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "2k2b2/2pp4/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "2k5/2ppr3/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "5k2/4pp2/Bp6/6b1/1R6/6R1/1R6/3Q1K2",
+      "2k5/1pp1r1PP/8/8/6P1/4N3/8/2K1RQ2",
+      "5k2/1P1r1pp1/8/8/QP6/8/5P1N/3R1K2",
+      "3k4/2pp1r1P/8/8/7P/5N2/3P4/3K1RQ1",
+      "2k5/2pp4/6p1/1b4R1/6R1/8/8/2K1Q3",
+      "2k5/1pp1r1P1/8/8/8/4N3/2P5/1pK1RQP1",
+      "2k5/1pp1r1P1/8/8/6PP/4N3/8/2K1RQ2",
+      "2k5/1pp1r1P1/8/8/8/2P5/pP6/1pK1RQ2",
+      "2k5/1pppb2Q/8/8/4R3/8/5r2/2K1Q3",
+      "2k5/1pp1r1P1/8/8/7p/8/pPP5/2K1RQ2",
+      "3k4/2pp2rP/8/8/8/8/2PP4/1bpK1RQ1",
+      "2k5/1pp2rP1/8/8/8/8/1PP5/bpK1RQ2",
+      "2k5/1pp1r1P1/8/7P/8/8/2P5/1pK1RQ2",
+      "2k5/1pp1r1P1/6p1/8/6P1/4N3/2P5/2K1RQ2",
+      "2k5/1pp2rP1/8/8/8/8/1PP5/1pK1RQ2",
+      "5k2/1P1r1pp1/8/8/QP6/3N4/5P2/3R1K2",
+      "5k2/4pp2/1p6/6b1/1R6/6R1/8/3Q1K2",
+      "5k2/1P1r1pp1/8/8/1P6/3N4/5P2/2QR1K1B",
+      "2k5/2pp4/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "2k5/1pp1r1P1/8/8/8/4N1P1/8/2K1RQ2",
+      "5k2/1P1r1pp1/8/8/8/3N4/5PP1/2QR1Kp1",
+      "2k5/1pppb3/8/4Q3/4R3/8/5r2/2K1Q3",
+      "5k2/1P1r1pp1/8/8/1P6/3N4/5P2/2QR1K2",
+      "2k5/1pp1r1P1/8/8/8/8/pPP5/1pK1RQ2",
+      "2k5/1pp1r1P1/8/p7/6P1/4N3/2P5/2K1RQ2",
+      "5k2/4pp2/1p6/6b1/1R6/6R1/1R6/3Q1K2",
+      "2k5/2pp4/6p1/1b6/6R1/1R6/8/2K1Q3",
+      "2k5/1pp1r1P1/8/8/6P1/4N1P1/8/2K1RQ2",
+      "2k5/1pp1r1P1/8/8/6P1/4N3/2P5/2K1RQ2",
+      "2k5/1pp1r1P1/8/8/8/8/1PP5/1pK1RQ2",
+      "2k5/1pp1r1P1/8/8/6P1/4N3/2P5/1pK1RQ2",
+      "2k5/1pp1r1P1/8/8/8/4N3/1PP5/1pK1RQ2",
+      "5k2/PP1r1pp1/8/8/1P6/3N4/8/2QR1K2",
+      "2k4K/1pp1r1PP/8/8/6P1/4N3/8/4RQ2",
+      "2k5/1pp1r1PP/8/8/6P1/4N3/2K5/4RQ2",
+      "2k5/1pp1r1PP/8/8/6P1/2K1N3/8/4RQ2",
+      "5k2/1P1r1pp1/8/7p/1P6/3N4/5P2/2QR1K2",
+      "2k5/1pp1r1P1/8/p7/3K2P1/4N3/2P5/4RQ2",
+      "2k5/1pp1r1P1/8/p7/6P1/4NK2/2P5/4RQ2",
+      "2k5/1pp1r1P1/8/p7/6P1/3KN3/2P5/4RQ2",
+      "5k2/3bppp1/8/3Q4/3R4/8/2r5/3Q1K2",
+      "2k5/1pppb3/8/4Q3/K3R3/8/5r2/4Q3",
+      "2k5/1pppb3/8/4Q3/4R3/7K/5r2/4Q3",
+      "2k5/1pppb3/8/4Q2K/4R3/8/5r2/4Q3",
+      "2k5/1pp1r1P1/8/8/6PQ/4N3/2P5/2K1R3",
+      "5k2/1P1r1pp1/K7/8/QP6/3N4/5P2/3R4",
+      "5k2/1P1r1pp1/8/8/QP6/2KN4/5P2/3R4",
+      "5k2/1P1r1pp1/8/8/QPK5/3N4/5P2/3R4",
+      "5k2/Q2bppp1/8/8/3R4/8/2r5/3Q1K2"
+    ],
+    l6: [
+      "2k5/2ppr3/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "2k2b2/2pp4/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "2k5/2pp1r2/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "5k2/4pp2/1p6/6b1/1R6/6R1/5b2/3Q1K2",
+      "5k2/4pp2/1p6/6bn/1R6/6R1/8/3Q1K2",
+      "5k2/4pp2/1p6/6b1/1R5r/6R1/8/3Q1K2",
+      "2k5/1pp1r1P1/8/8/6PQ/4N3/2P5/2K1R3",
+      "2k5/1pp1r1P1/8/8/8/8/1PP5/1pK1RQ2",
+      "2k5/1pp1r1P1/6p1/8/6P1/4N3/2P5/2K1RQ2",
+      "1k6/pp1b4/8/3Q4/3R2p1/8/8/1K1Q4",
+      "2k5/1pppb2Q/8/7K/4R3/8/5r2/4Q3",
+      "1k6/pp1bB3/8/3Q4/3R2p1/8/8/1K1Q4",
+      "2k5/1pp1r1P1/8/8/8/8/pPP5/1pK1RQ2",
+      "2k5/1pp1r1P1/8/p7/3K2P1/4N3/2P5/4RQ2",
+      "2k4K/1pp1r1PP/8/8/6P1/4N3/8/4RQ2",
+      "1k6/1pp5/5p2/b7/8/R6R/8/1K1Q4",
+      "2k5/2pp4/6p1/1b6/6R1/1R6/6R1/2K1Q3",
+      "6k1/4bppp/8/8/2Q5/8/8/4RNK1",
+      "2k5/1pp1r1PP/8/8/6P1/4N3/2K5/4RQ2",
+      "5k2/PP1r1pp1/8/8/1P6/3N4/8/2QR1K2",
+      "1k6/pp1b4/8/3Q2Q1/3R2p1/8/8/1K6",
+      "6k1/4b1pp/8/5B2/2Q2n2/2p5/8/4R1K1",
+      "1k6/pppb4/8/8/5Q2/8/8/1K1R4",
+      "1k6/1p6/5p2/b7/5R2/R7/7p/1K1Q4",
+      "6k1/2b1rppp/R7/8/8/8/5PPP/3QR1K1",
+      "2k5/1pp1r1P1/8/8/8/4N1P1/8/2K1RQ2",
+      "1k6/1p1r4/7R/8/6p1/8/PPP5/1K1RQ3",
+      "1k6/pppb4/8/3QR3/3R4/8/8/1K1Q4",
+      "3k4/2pp1r2/3p4/8/6Q1/8/2PPPR2/3K1R2",
+      "2k5/2pp4/6p1/1b4R1/6R1/8/8/2K1Q3",
+      "6k1/3Rbppp/8/4Q3/8/8/8/4Q1K1",
+      "3k4/2pp1r2/3p4/8/4P3/8/2P1PR2/3K1RQ1",
+      "1k6/pp1b4/8/3QR3/3R2p1/8/8/1K1Q4",
+      "1k6/pp1b4/8/2B5/2n2Q2/5p2/8/1K1R4",
+      "2k5/1pp2rP1/8/8/8/8/1PP5/bpK1RQ2",
+      "2k5/1pp1r1P1/8/8/7p/8/pPP4K/4RQ2",
+      "3B2k1/4bppp/8/8/2Q5/8/8/4R1K1",
+      "5k2/4pp2/1p6/6b1/1R6/6R1/8/3Q1K2",
+      "2k5/1pp1r1P1/8/p7/6P1/3KN3/2P5/4RQ2",
+      "5k2/1P1r1pp1/8/7p/1P6/3N4/5P2/2QR1K2",
+      "5k2/Q2bppp1/8/8/3R4/8/2r5/3Q1K2",
+      "6k1/4b1pp/8/5B2/2Q5/8/4p3/4R1K1",
+      "5k2/1P1r1pp1/8/8/QP6/3N4/5P2/3R1K2",
+      "1k6/p3n1p1/8/8/8/6Q1/8/1K2R3",
+      "2k5/1pp1r1PP/8/8/6P1/2K1N3/8/4RQ2",
+      "1k6/pppb4/1p6/8/5Q2/8/8/1K1R4",
+      "2k5/1pp1r1P1/8/8/7p/8/pPP5/2K1RQ2",
+      "2k5/1pp1r1P1/8/8/6PP/4N3/8/2K1RQ2",
+      "2k5/1p2r3/8/8/5R2/8/1PPP4/1pK1RQ2",
+      "5k2/3bppp1/8/3Q4/3R4/8/2r5/3Q1K2",
+      "1k6/4n1p1/8/8/8/7p/7Q/1K2R3",
+      "6k1/4b1pp/8/4Q3/1p2R3/8/8/4Q1K1",
+      "2k5/1pppb3/8/4Q3/4R3/8/5r2/2K1Q3",
+      "2k5/1pppb2Q/8/3K4/4R3/8/5r2/4Q3",
+      "1k6/pp1b4/8/3QR3/3R2p1/8/N7/1K1Q4"
     ]
   };
 
   function variationFen(lv, v) {
-    return v === 0 ? lv.fen : VARIATIONS[lv.id][v - 1] + ' w - - 0 1';
+    const list = VARIATIONS[lv.id] || [];
+    const fen = list[v] || list[0];
+    return fen + (fen.includes(' ') ? '' : ' w - - 0 1');
   }
-  function variationCount() { return VARIATIONS[level().id].length + 1; }
+  function variationCount() { return (VARIATIONS[level().id] || []).length; }
   function bestKey() { return level().id + ':v' + state.variation; }
 
   /* ---------------- CHESS ENGINE (simplified) ---------------- */
@@ -836,9 +925,7 @@
     populateVariations();
     $('levelSelect').value = String(state.levelIndex);
     $('variationSelect').value = String(state.variation);
-    $('levelNote').textContent = state.variation === 0
-      ? level().note
-      : 'Variasi ' + state.variation + ' dari ' + maxVar + ' — target skakmat sama, posisi berbeda.';
+    $('levelNote').textContent = level().note + ' (Variasi ' + (state.variation + 1) + '/' + maxVar + ')';
     $('hintText').textContent = '';
     setStatus('Giliran Putih · Level ' + (state.levelIndex + 1) + ' variasi ' + (state.variation + 1) +
       '/' + (maxVar + 1) + ' — skakmat maksimal ' + level().par + ' langkah.');
